@@ -1,3 +1,4 @@
+import ReviewPromptSetting from '@/components/reviews/ReviewPromptSetting'
 import TextInput from '@/components/ui/TextInput'
 
 import { getCurrentUser } from '@/lib/api'
@@ -47,6 +48,7 @@ export default async function AccountPage() {
         <div className="w-full">
           <ThemeSelector value={currentTheme} label={t('LabelTheme')} />
         </div>
+        <ReviewPromptSetting />
         <div className="bg-border h-px w-full" />
         <AccountEReaderDevices />
         <AuthSessionsTable />

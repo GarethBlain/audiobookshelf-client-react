@@ -264,6 +264,13 @@ export default function GeneralSettingsClient() {
             onChange={(value) => handleSettingChanged('allowIframe', value)}
             tooltip={t('LabelSettingsAllowIframeHelp')}
           />
+
+          <SettingsToggleSwitch
+            label={t('LabelSettingsReviewsEnabled')}
+            value={serverSettings?.reviewsEnabled}
+            onChange={(value) => handleSettingChanged('reviewsEnabled', value)}
+            tooltip={t('LabelSettingsReviewsEnabledHelp')}
+          />
         </div>
       </div>
       <div className="flex flex-col gap-4 py-4">

@@ -2,6 +2,7 @@
 
 import { clearPodcastDownloadQueueAction } from '@/app/actions/mediaActions'
 import LibraryItemMetadataEditModal, { type MetadataEditSection } from '@/components/modals/LibraryItemMetadataEditModal'
+import ReviewPanel from '@/components/reviews/ReviewPanel'
 import AudioTracksTable from '@/components/widgets/AudioTracksTable'
 import AuthorLinks from '@/components/widgets/AuthorLinks'
 import ChaptersTable from '@/components/widgets/ChaptersTable'
@@ -237,6 +238,10 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                 onPlay={handlePlay}
                 onSelectBookmark={handleSelectBookmark}
               />
+
+              {libraryItem.mediaType === 'book' && libraryItem.media.id && (
+                <ReviewPanel className="mt-6" entityType="book" entityId={libraryItem.media.id} entityName={metadata.title ?? ''} libraryId={library.id} />
+              )}
 
               {description && <ExpandableHtml html={description} lineClamp={4} className="mt-6" />}
 

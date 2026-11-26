@@ -1,3 +1,4 @@
+import ReviewFinishPrompt from '@/components/reviews/ReviewFinishPrompt'
 import { AppNavigationProvider } from '@/contexts/AppNavigationContext'
 import { CardSizeProvider } from '@/contexts/CardSizeContext'
 import { ChromecastProvider } from '@/contexts/ChromecastContext'
@@ -39,6 +40,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
                   <LibrariesProvider initialLibraries={librariesResponse.libraries}>
                     <MediaProvider>
                       <EreaderProvider>{children}</EreaderProvider>
+                      <ReviewFinishPrompt />
                     </MediaProvider>
                   </LibrariesProvider>
                 </AppNavigationProvider>

@@ -116,6 +116,7 @@ export interface ServerSettings {
 
   // Misc Flags
   chromecastEnabled: boolean
+  reviewsEnabled: boolean
   dateFormat: string
   timeFormat: string
   language: string

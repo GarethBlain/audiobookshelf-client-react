@@ -3,6 +3,7 @@
 import Link from 'next/link'
 
 import AuthorImage from '@/components/covers/AuthorImage'
+import ReviewPanel from '@/components/reviews/ReviewPanel'
 import IconBtn from '@/components/ui/IconBtn'
 import ExpandableHtml from '@/components/widgets/ExpandableHtml'
 import ItemSlider from '@/components/widgets/ItemSlider'
@@ -100,6 +101,7 @@ export default function AuthorClient({ author: authorProp }: AuthorClientProps) 
             </IconBtn>
           </div>
           {author.description && <ExpandableHtml html={author.description} lineClamp={7} className="max-w-[48em]" />}
+          <ReviewPanel className="mt-4e" entityType="author" entityId={author.id} entityName={author.name} libraryId={library.id} />
         </div>
       </div>
 

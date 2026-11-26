@@ -3,6 +3,7 @@
 import BookshelfClient from '@/app/(main)/library/[library]/[entityType]/BookshelfClient'
 import { markSeriesFinishedAction, readdSeriesToContinueListeningAction } from '@/app/actions/mediaActions'
 import RssFeedOpenCloseModal from '@/components/modals/RssFeedOpenCloseModal'
+import ReviewPanel from '@/components/reviews/ReviewPanel'
 import ConfirmDialog from '@/components/widgets/ConfirmDialog'
 import { useLibrary } from '@/contexts/LibraryContext'
 import { useSocketEvent } from '@/contexts/SocketContext'
@@ -211,8 +212,11 @@ export default function SeriesClient({ series: seriesProp }: SeriesClientProps) 
   )
 
   return (
-    <div className="h-full w-full">
-      <BookshelfClient entityType="items" queryOverride={seriesBooksQuery} registerToolbar={false} />
+    <div className="flex h-full w-full flex-col">
+      <ReviewPanel className="shrink-0 px-8 pt-6" entityType="series" entityId={series.id} entityName={series.name} libraryId={library.id} />
+      <div className="min-h-0 flex-1">
+        <BookshelfClient entityType="items" queryOverride={seriesBooksQuery} registerToolbar={false} />
+      </div>
 
       <RssFeedOpenCloseModal
         isOpen={rssFeedModalOpen}

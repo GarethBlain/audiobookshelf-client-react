@@ -18,7 +18,6 @@ export interface OwnReview {
 /** Public part of another user's review */
 export interface PublicReview {
   id: string
-  userId: string
   username: string | null
   rating: number | null
   review: string | null

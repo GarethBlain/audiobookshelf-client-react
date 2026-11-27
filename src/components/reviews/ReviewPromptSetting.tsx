@@ -15,7 +15,7 @@ export default function ReviewPromptSetting() {
   const [promptOnFinish, setPromptOnFinish] = useState<boolean | null>(null)
   const [processing, setProcessing] = useState(false)
 
-  const isAvailable = serverSettings?.reviewsEnabled !== false && user.type !== 'guest'
+  const isAvailable = serverSettings.reviewsEnabled && user.type !== 'guest'
 
   useEffect(() => {
     if (!isAvailable) return

@@ -12,7 +12,7 @@ import { useCallback, useEffect, useState } from 'react'
 export function useEntityReviews(entityType: ReviewEntityType, entityId: string | null | undefined) {
   const { serverSettings } = useUser()
   const [reviews, setReviews] = useState<EntityReviewsResponse | null>(null)
-  const enabled = serverSettings?.reviewsEnabled !== false && !!entityId
+  const enabled = serverSettings.reviewsEnabled && !!entityId
 
   const reload = useCallback(async () => {
     if (!entityId) return

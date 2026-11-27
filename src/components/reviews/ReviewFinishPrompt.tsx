@@ -32,7 +32,7 @@ export default function ReviewFinishPrompt() {
   const { streamLibraryItem } = useMediaContext()
   const [promptBook, setPromptBook] = useState<PromptBook | null>(null)
 
-  const canReview = serverSettings?.reviewsEnabled !== false && user.type !== 'guest'
+  const canReview = serverSettings.reviewsEnabled && user.type !== 'guest'
 
   // When each library item left this tab's player, null while it is loaded
   const leftPlayerAtRef = useRef(new Map<string, number | null>())

@@ -7,7 +7,7 @@ import { useUser } from '@/contexts/UserContext'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { useEffect, useState } from 'react'
 
-/** Account setting: ask to rate a book when it finishes playing */
+/** Account setting: ask to rate a book when the user finishes it or removes it from continue listening */
 export default function ReviewPromptSetting() {
   const t = useTypeSafeTranslations()
   const { showToast } = useGlobalToast()

@@ -38,6 +38,8 @@ export interface RelatedReviewSummary {
 export interface EntityReviewsResponse {
   entityType: ReviewEntityType
   entityId: string
+  /** Book title, author name or series name */
+  name: string
   mine: OwnReview | null
   reviews: PublicReview[]
   averageRating: number | null

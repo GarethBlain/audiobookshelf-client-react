@@ -683,7 +683,7 @@
   "LabelReviewNotRated": "Not rated",
   "LabelReviewPrivatePlaceholder": "Notes for yourself, e.g. what to expect next time",
   "LabelReviewPrivateRating": "Private rating",
-  "LabelReviewPromptOnFinish": "Ask me to rate a book when I finish it",
+  "LabelReviewPromptOnFinish": "Ask me to rate a book when I finish or stop listening to it",
   "LabelReviewPublicPlaceholder": "Write a review",
   "LabelReviewPublicRating": "Public rating",
   "LabelReviewStarsOutOfFive": "{0} out of 5 stars",

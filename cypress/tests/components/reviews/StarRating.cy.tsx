@@ -25,8 +25,8 @@ describe('<StarRating />', () => {
     it('sets the rating on click', () => {
       const onChange = cy.stub().as('onChange')
       cy.mount(<StarRating value={null} onChange={onChange} label="Public rating" />)
-      cy.get('[role="radiogroup"]').should('have.attr', 'aria-label', 'Public rating')
-      cy.get('[role="radio"]').should('have.length', 5)
+      cy.get('[role="group"]').should('have.attr', 'aria-label', 'Public rating')
+      cy.get('[role="group"] button').should('have.length', 5)
       cy.get('[aria-label="4 out of 5 stars"]').click()
       cy.get('@onChange').should('have.been.calledOnceWith', 4)
     })
@@ -34,7 +34,7 @@ describe('<StarRating />', () => {
     it('clears the rating when the current star is clicked again', () => {
       const onChange = cy.stub().as('onChange')
       cy.mount(<StarRating value={2} onChange={onChange} label="Public rating" />)
-      cy.get('[aria-label="2 out of 5 stars"]').should('have.attr', 'aria-checked', 'true').click()
+      cy.get('[aria-label="2 out of 5 stars"]').should('have.attr', 'aria-pressed', 'true').click()
       cy.get('@onChange').should('have.been.calledOnceWith', null)
     })
 
@@ -42,7 +42,7 @@ describe('<StarRating />', () => {
       cy.mount(<StarRating value={1} onChange={() => {}} label="Public rating" />)
       cy.get('[aria-label="5 out of 5 stars"]').trigger('mouseover')
       cy.get('.material-symbols.fill').should('have.length', 5)
-      cy.get('[role="radiogroup"]').trigger('mouseout')
+      cy.get('[role="group"]').trigger('mouseout')
     })
 
     it('does not change when disabled', () => {

@@ -47,15 +47,14 @@ export default function StarRating({ value, onChange, label, colorClass = 'text-
   }
 
   return (
-    <span role="radiogroup" aria-label={label} className={mergeClasses('inline-flex items-center', className)} onMouseLeave={() => setHoverValue(null)}>
+    <span role="group" aria-label={label} className={mergeClasses('inline-flex items-center', className)} onMouseLeave={() => setHoverValue(null)}>
       {stars.map((star, index) => {
         const starValue = index + 1
         return (
           <button
             key={starValue}
             type="button"
-            role="radio"
-            aria-checked={value === starValue}
+            aria-pressed={value === starValue}
             aria-label={t('LabelReviewStarsOutOfFive', { 0: starValue })}
             disabled={disabled}
             className="cursor-pointer text-2xl disabled:cursor-not-allowed"

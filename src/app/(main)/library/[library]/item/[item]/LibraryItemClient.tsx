@@ -2,7 +2,8 @@
 
 import { clearPodcastDownloadQueueAction } from '@/app/actions/mediaActions'
 import LibraryItemMetadataEditModal, { type MetadataEditSection } from '@/components/modals/LibraryItemMetadataEditModal'
-import ReviewPanel from '@/components/reviews/ReviewPanel'
+import ReviewsSection from '@/components/reviews/ReviewsSection'
+import ReviewSummary from '@/components/reviews/ReviewSummary'
 import AudioTracksTable from '@/components/widgets/AudioTracksTable'
 import AuthorLinks from '@/components/widgets/AuthorLinks'
 import ChaptersTable from '@/components/widgets/ChaptersTable'
@@ -16,6 +17,7 @@ import { useLibrary } from '@/contexts/LibraryContext'
 import { useGlobalToast } from '@/contexts/ToastContext'
 import { useUser } from '@/contexts/UserContext'
 import { useCoverAccentColor } from '@/hooks/useCoverAccentColor'
+import { useEntityReviews } from '@/hooks/useEntityReviews'
 import { useItemPageSocket } from '@/hooks/useItemPageSocket'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { getLibraryItemCoverUrl } from '@/lib/coverUtils'
@@ -70,6 +72,8 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
   const isPodcast = libraryItem.mediaType === 'podcast'
   const isBookWithAudio = libraryItem.mediaType === 'book' && ((libraryItem as BookLibraryItem).media.tracks?.length ?? 0) > 0
   const metadata = libraryItem.media.metadata as BookMetadata | PodcastMetadata
+  const { reviews, reload: reloadReviews } = useEntityReviews('book', libraryItem.mediaType === 'book' ? libraryItem.media.id : null)
+  const [reviewsExpanded, setReviewsExpanded] = useState(false)
   const podcastAuthor = 'author' in metadata ? metadata.author : undefined
   const subtitle = 'subtitle' in metadata ? metadata.subtitle : undefined
   const bookAuthors = 'authors' in metadata ? metadata.authors || [] : []
@@ -239,8 +243,15 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                 onSelectBookmark={handleSelectBookmark}
               />
 
-              {libraryItem.mediaType === 'book' && libraryItem.media.id && (
-                <ReviewPanel className="mt-6" entityType="book" entityId={libraryItem.media.id} entityName={metadata.title ?? ''} libraryId={library.id} />
+              {reviews && (
+                <ReviewSummary
+                  className="mt-6"
+                  data={reviews}
+                  entityName={metadata.title ?? ''}
+                  libraryId={library.id}
+                  onChanged={reloadReviews}
+                  onShowReviews={() => setReviewsExpanded(true)}
+                />
               )}
 
               {description && <ExpandableHtml html={description} lineClamp={4} className="mt-6" />}
@@ -258,6 +269,8 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                 {libraryItem.mediaType === 'book' && (libraryItem.media.tracks?.length ?? 0) > 0 && (
                   <AudioTracksTable libraryItem={libraryItem as BookLibraryItem} />
                 )}
+
+                {reviews && <ReviewsSection data={reviews} expanded={reviewsExpanded} onExpandedChange={setReviewsExpanded} />}
 
                 {/* podcast episodes table */}
                 {isPodcast && (

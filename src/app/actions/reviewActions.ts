@@ -24,10 +24,6 @@ export async function deleteReviewAction(entityType: ReviewEntityType, entityId:
   await apiRequest<void>(reviewPath(entityType, entityId), { method: 'DELETE' })
 }
 
-export async function getReviewSettingsAction(): Promise<ReviewSettings> {
-  return apiRequest<ReviewSettings>('/api/reviews/settings')
-}
-
 export async function updateReviewSettingsAction(settings: ReviewSettings): Promise<ReviewSettings> {
   return apiRequest<ReviewSettings>('/api/reviews/settings', {
     method: 'PATCH',

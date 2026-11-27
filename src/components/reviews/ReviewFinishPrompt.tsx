@@ -1,6 +1,6 @@
 'use client'
 
-import { getEntityReviewsAction, getReviewSettingsAction } from '@/app/actions/reviewActions'
+import { getEntityReviewsAction } from '@/app/actions/reviewActions'
 import { useMediaContext } from '@/contexts/MediaContext'
 import { useUser } from '@/contexts/UserContext'
 import type { MediaProgress } from '@/types/api'
@@ -32,7 +32,7 @@ export default function ReviewFinishPrompt() {
   const { streamLibraryItem } = useMediaContext()
   const [promptBook, setPromptBook] = useState<PromptBook | null>(null)
 
-  const canReview = serverSettings.reviewsEnabled && user.type !== 'guest'
+  const shouldPrompt = serverSettings.reviewsEnabled && user.type !== 'guest' && user.reviewPromptOnFinish
 
   // When each library item left this tab's player, null while it is loaded
   const leftPlayerAtRef = useRef(new Map<string, number | null>())
@@ -54,7 +54,7 @@ export default function ReviewFinishPrompt() {
     const wasDone = wasDoneRef.current
     const bookProgress = (user.mediaProgress ?? []).filter((progress) => progress.mediaItemType === 'book' && progress.mediaItemId)
     wasDoneRef.current = new Map(bookProgress.map((progress) => [progress.id, isDone(progress)]))
-    if (!wasDone || !canReview) return
+    if (!wasDone || !shouldPrompt) return
 
     // Several books changing at once is a batch update, which the finished-unrated shelf covers
     const newlyDone = bookProgress.filter((progress) => isDone(progress) && !wasDone.get(progress.id))
@@ -68,8 +68,6 @@ export default function ReviewFinishPrompt() {
 
     const promptIfUnrated = async () => {
       try {
-        const settings = await getReviewSettingsAction()
-        if (!settings.promptOnFinish) return
         const reviews = await getEntityReviewsAction('book', bookId)
         if (reviews.mine?.publicRating || reviews.mine?.privateRating) return
         setPromptBook((open) => open ?? { bookId, title: reviews.name, review: reviews.mine })
@@ -78,7 +76,7 @@ export default function ReviewFinishPrompt() {
       }
     }
     void promptIfUnrated()
-  }, [user.mediaProgress, canReview])
+  }, [user.mediaProgress, shouldPrompt])
 
   if (!promptBook) return null
 

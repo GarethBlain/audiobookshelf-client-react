@@ -993,6 +993,8 @@ export interface User {
   mediaProgress: MediaProgress[]
   /** Series IDs to hide from continue listening */
   seriesHideFromContinueListening: string[]
+  /** Ask to rate a book when the user is done with it */
+  reviewPromptOnFinish: boolean
   bookmarks: AudioBookmark[]
   isActive: boolean
   isLocked: boolean

@@ -7,8 +7,6 @@ export interface OwnReview {
   id: string
   entityType: ReviewEntityType
   entityId: string
-  title: string | null
-  authorName: string | null
   publicRating: number | null
   publicReview: string | null
   privateRating: number | null

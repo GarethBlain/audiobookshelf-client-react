@@ -1,8 +1,14 @@
 'use client'
 
+import { removePublicReviewAction } from '@/app/actions/reviewActions'
+import IconBtn from '@/components/ui/IconBtn'
+import ConfirmDialog from '@/components/widgets/ConfirmDialog'
+import { useGlobalToast } from '@/contexts/ToastContext'
+import { useUser } from '@/contexts/UserContext'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
-import type { EntityReviewsResponse } from '@/types/reviews'
+import type { EntityReviewsResponse, PublicReview } from '@/types/reviews'
+import { useState } from 'react'
 import StarRating from './StarRating'
 
 /** Number of reviews ReviewList shows: the user's own plus other users' public reviews */
@@ -10,12 +16,35 @@ export function getReviewCount(data: EntityReviewsResponse) {
   return data.reviews.length + (data.mine ? 1 : 0)
 }
 
+interface ReviewListProps {
+  data: EntityReviewsResponse
+  /** Called after an admin removes another user's public review */
+  onChanged: () => void
+  className?: string
+}
+
 /**
- * The user's own review (public and private parts) followed by other users' public reviews
+ * The user's own review (public and private parts) followed by other users' public reviews.
+ * Admins can remove another user's public review.
  */
-export default function ReviewList({ data, className }: { data: EntityReviewsResponse; className?: string }) {
+export default function ReviewList({ data, onChanged, className }: ReviewListProps) {
   const t = useTypeSafeTranslations()
+  const { userIsAdminOrUp } = useUser()
+  const { showToast } = useGlobalToast()
+  const [reviewToRemove, setReviewToRemove] = useState<PublicReview | null>(null)
   const { mine, reviews } = data
+
+  const handleRemove = async () => {
+    if (!reviewToRemove) return
+    setReviewToRemove(null)
+    try {
+      await removePublicReviewAction(reviewToRemove.id)
+      onChanged()
+    } catch (error) {
+      console.error('Failed to remove review', error)
+      showToast(t('ToastFailedToDelete'), { type: 'error' })
+    }
+  }
 
   if (!mine && !reviews.length) {
     return (
@@ -61,12 +90,26 @@ export default function ReviewList({ data, className }: { data: EntityReviewsRes
               <div className="flex items-center gap-2">
                 <span className="font-semibold">{review.username}</span>
                 {review.rating ? <StarRating value={review.rating} label={t('LabelReviewPublicRating')} className="text-sm" /> : null}
+                {userIsAdminOrUp && (
+                  <IconBtn borderless size="small" ariaLabel={t('LabelRemoveReviewBy', { 0: review.username ?? '' })} onClick={() => setReviewToRemove(review)}>
+                    delete
+                  </IconBtn>
+                )}
               </div>
               {review.review && <p className="whitespace-pre-line">{review.review}</p>}
             </article>
           ))}
         </section>
       )}
+
+      <ConfirmDialog
+        isOpen={!!reviewToRemove}
+        message={t('MessageConfirmRemovePublicReview', { 0: reviewToRemove?.username ?? '' })}
+        yesButtonText={t('ButtonRemove')}
+        yesButtonClassName="bg-error text-error-foreground"
+        onClose={() => setReviewToRemove(null)}
+        onConfirm={handleRemove}
+      />
     </div>
   )
 }

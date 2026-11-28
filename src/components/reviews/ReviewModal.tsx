@@ -20,7 +20,7 @@ interface ReviewModalProps {
   onClose: () => void
   entityType: ReviewEntityType
   entityId: string
-  /** Book title, author name or series name */
+  /** Book or podcast title, author name or series name */
   entityName: string
   review: OwnReview | null
   onSaved?: (review: OwnReview | null) => void

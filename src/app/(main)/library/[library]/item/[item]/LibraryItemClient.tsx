@@ -72,7 +72,7 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
   const isPodcast = libraryItem.mediaType === 'podcast'
   const isBookWithAudio = libraryItem.mediaType === 'book' && ((libraryItem as BookLibraryItem).media.tracks?.length ?? 0) > 0
   const metadata = libraryItem.media.metadata as BookMetadata | PodcastMetadata
-  const { reviews, reload: reloadReviews } = useEntityReviews('book', libraryItem.mediaType === 'book' ? libraryItem.media.id : null)
+  const { reviews, reload: reloadReviews } = useEntityReviews(libraryItem.mediaType, libraryItem.media.id)
   const [reviewsExpanded, setReviewsExpanded] = useState(false)
   const podcastAuthor = 'author' in metadata ? metadata.author : undefined
   const subtitle = 'subtitle' in metadata ? metadata.subtitle : undefined
@@ -270,7 +270,7 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                   <AudioTracksTable libraryItem={libraryItem as BookLibraryItem} />
                 )}
 
-                {reviews && <ReviewsSection data={reviews} expanded={reviewsExpanded} onExpandedChange={setReviewsExpanded} />}
+                {reviews && <ReviewsSection data={reviews} expanded={reviewsExpanded} onExpandedChange={setReviewsExpanded} onChanged={reloadReviews} />}
 
                 {/* podcast episodes table */}
                 {isPodcast && (

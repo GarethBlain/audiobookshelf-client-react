@@ -6,7 +6,7 @@ import type { EntityReviewsResponse, ReviewEntityType } from '@/types/reviews'
 import { useCallback, useEffect, useState } from 'react'
 
 /**
- * Loads the ratings and reviews of a book, author or series.
+ * Loads the ratings and reviews of a book, podcast, author or series.
  * `reviews` is null while loading, when reviews are disabled on the server or when there is no entity.
  */
 export function useEntityReviews(entityType: ReviewEntityType, entityId: string | null | undefined) {

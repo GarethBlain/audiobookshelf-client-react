@@ -9,7 +9,7 @@ import ReviewSummary from './ReviewSummary'
 interface ReviewPanelProps {
   entityType: ReviewEntityType
   entityId: string
-  /** Book title, author name or series name */
+  /** Book or podcast title, author name or series name */
   entityName: string
   /** Used to link related authors and series */
   libraryId: string
@@ -35,7 +35,7 @@ export default function ReviewPanel({ entityType, entityId, entityName, libraryI
         onChanged={reload}
         onShowReviews={() => setIsReviewsModalOpen(true)}
       />
-      <ReviewsModal isOpen={isReviewsModalOpen} onClose={() => setIsReviewsModalOpen(false)} entityName={entityName} data={reviews} />
+      <ReviewsModal isOpen={isReviewsModalOpen} onClose={() => setIsReviewsModalOpen(false)} entityName={entityName} data={reviews} onChanged={reload} />
     </>
   )
 }

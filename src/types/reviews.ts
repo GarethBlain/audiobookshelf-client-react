@@ -1,6 +1,6 @@
-// Ratings & reviews of books, authors and series
+// Ratings & reviews of books, podcasts, authors and series
 
-export type ReviewEntityType = 'book' | 'author' | 'series'
+export type ReviewEntityType = 'book' | 'podcast' | 'author' | 'series'
 
 /** The current user's own review: public part (visible to other users) and private part (only the owner) */
 export interface OwnReview {
@@ -38,7 +38,7 @@ export interface RelatedReviewSummary {
 export interface EntityReviewsResponse {
   entityType: ReviewEntityType
   entityId: string
-  /** Book title, author name or series name */
+  /** Book or podcast title, author name or series name */
   name: string
   mine: OwnReview | null
   reviews: PublicReview[]

@@ -12,7 +12,7 @@ import StarRating from './StarRating'
 
 interface ReviewSummaryProps {
   data: EntityReviewsResponse
-  /** Book title, author name or series name */
+  /** Book or podcast title, author name or series name */
   entityName: string
   /** Used to link related authors and series */
   libraryId: string
@@ -24,7 +24,7 @@ interface ReviewSummaryProps {
 }
 
 /**
- * Compact ratings row for a book, author or series: the user's own ratings, the public average,
+ * Compact ratings row for a book, podcast, author or series: the user's own ratings, the public average,
  * the button to rate and review, and the user's ratings of related authors and series.
  */
 export default function ReviewSummary({ data, entityName, libraryId, onChanged, onShowReviews, className }: ReviewSummaryProps) {

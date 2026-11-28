@@ -8,15 +8,17 @@ import ReviewList from './ReviewList'
 interface ReviewsModalProps {
   isOpen: boolean
   onClose: () => void
-  /** Book title, author name or series name */
+  /** Book or podcast title, author name or series name */
   entityName: string
   data: EntityReviewsResponse
+  /** Called after an admin removes another user's public review */
+  onChanged: () => void
 }
 
 /**
- * Read-only list of reviews, for pages with no room to show them inline
+ * List of reviews, for pages with no room to show them inline
  */
-export default function ReviewsModal({ isOpen, onClose, entityName, data }: ReviewsModalProps) {
+export default function ReviewsModal({ isOpen, onClose, entityName, data, onChanged }: ReviewsModalProps) {
   return (
     <Modal
       isOpen={isOpen}
@@ -25,7 +27,7 @@ export default function ReviewsModal({ isOpen, onClose, entityName, data }: Revi
       className="sm:max-w-[560px] md:max-w-[640px] lg:max-w-[640px]"
     >
       <div className="max-h-[80vh] overflow-x-hidden overflow-y-auto p-4 sm:p-6">
-        <ReviewList data={data} />
+        <ReviewList data={data} onChanged={onChanged} />
       </div>
     </Modal>
   )

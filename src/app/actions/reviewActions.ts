@@ -24,6 +24,11 @@ export async function deleteReviewAction(entityType: ReviewEntityType, entityId:
   await apiRequest<void>(reviewPath(entityType, entityId), { method: 'DELETE' })
 }
 
+/** Admins only: remove the public part of another user's review */
+export async function removePublicReviewAction(reviewId: string): Promise<void> {
+  await apiRequest<void>(`/api/reviews/${encodeURIComponent(reviewId)}`, { method: 'DELETE' })
+}
+
 export async function updateReviewSettingsAction(settings: ReviewSettings): Promise<ReviewSettings> {
   return apiRequest<ReviewSettings>('/api/reviews/settings', {
     method: 'PATCH',

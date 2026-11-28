@@ -2,6 +2,7 @@
 
 import AuthorImage from '@/components/covers/AuthorImage'
 import AuthorEditModal from '@/components/modals/AuthorEditModal'
+import { EntityRatingMark } from '@/components/reviews/RatingMark'
 import LoadingSpinner from '@/components/widgets/LoadingSpinner'
 import MediaCardFrame from '@/components/widgets/media-card/MediaCardFrame'
 import MediaCardOverlayContainer from '@/components/widgets/media-card/MediaCardOverlayContainer'
@@ -118,8 +119,12 @@ function AuthorCard(props: AuthorCardProps) {
           <>
             {/* Permanent author name & num books overlay */}
             {!isSearching && (
-              <div cy-id="textInline" className="absolute inset-s-0 bottom-0 z-10 w-full bg-black/75 px-2 py-1">
-                <p className="truncate text-center text-[0.75em] font-semibold text-white">{displayName}</p>
+              <div cy-id="textInline" className="absolute inset-s-0 bottom-0 z-20 w-full bg-black/75 px-2 py-1">
+                <p className="flex items-center justify-center text-[0.75em] font-semibold text-white">
+                  <span className="truncate">{displayName}</span>
+                  {/* This band is black on every theme, so the mark keeps the dark theme's colours */}
+                  <EntityRatingMark id={author.id} heading={author.name} className="theme-dark ms-1 shrink-0" />
+                </p>
                 <p className="text-center text-[0.65em] text-gray-200">
                   {numBooks} {t('LabelBooks')}
                 </p>

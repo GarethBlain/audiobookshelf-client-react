@@ -13,10 +13,10 @@ interface LibraryRatingsContextType {
   /** Whether the user wants ratings shown in lists. Kept in this browser, like the other display settings. */
   showRatings: boolean
   setShowRatings: (showRatings: boolean) => void
-  /** Ratings of the current library's books or podcasts, by book or podcast id */
-  itemRatings: Map<string, LibraryRating>
-  /** Ratings of the current library's authors, by author name */
-  authorRatings: Map<string, LibraryRating>
+  /** Ratings of the current library's books or podcasts, authors and series, by their id */
+  ratingsById: Map<string, LibraryRating>
+  /** Ratings of the current library's authors by name, for lists that only name a book's authors */
+  authorRatingsByName: Map<string, LibraryRating>
   /** Call after a review changes */
   reload: () => void
 }
@@ -26,8 +26,8 @@ const NO_RATINGS = new Map<string, LibraryRating>()
 const LibraryRatingsContext = createContext<LibraryRatingsContextType>({
   showRatings: false,
   setShowRatings: () => {},
-  itemRatings: NO_RATINGS,
-  authorRatings: NO_RATINGS,
+  ratingsById: NO_RATINGS,
+  authorRatingsByName: NO_RATINGS,
   reload: () => {}
 })
 
@@ -39,7 +39,7 @@ export function LibraryRatingsProvider({ children }: { children: React.ReactNode
   const { serverSettings } = useUser()
   const { library: libraryId } = useParams<{ library?: string }>()
   const [showRatings, setShowRatingsState] = useState(true)
-  const [ratings, setRatings] = useState({ itemRatings: NO_RATINGS, authorRatings: NO_RATINGS })
+  const [ratings, setRatings] = useState({ ratingsById: NO_RATINGS, authorRatingsByName: NO_RATINGS })
   const [reloadCount, setReloadCount] = useState(0)
 
   useEffect(() => {
@@ -71,8 +71,8 @@ export function LibraryRatingsProvider({ children }: { children: React.ReactNode
         const response = await getLibraryRatingsAction(libraryId)
         if (!isCurrent) return
         setRatings({
-          itemRatings: new Map(response.items.map((rating) => [rating.id, rating])),
-          authorRatings: new Map(response.authors.map((rating) => [rating.name, rating]))
+          ratingsById: new Map([...response.items, ...response.authors, ...response.series].map((rating) => [rating.id, rating])),
+          authorRatingsByName: new Map(response.authors.map((rating) => [rating.name, rating]))
         })
       } catch (error) {
         console.error('Failed to load library ratings', error)
@@ -90,8 +90,8 @@ export function LibraryRatingsProvider({ children }: { children: React.ReactNode
     () => ({
       showRatings,
       setShowRatings,
-      itemRatings: enabled ? ratings.itemRatings : NO_RATINGS,
-      authorRatings: enabled ? ratings.authorRatings : NO_RATINGS,
+      ratingsById: enabled ? ratings.ratingsById : NO_RATINGS,
+      authorRatingsByName: enabled ? ratings.authorRatingsByName : NO_RATINGS,
       reload
     }),
     [showRatings, setShowRatings, enabled, ratings, reload]

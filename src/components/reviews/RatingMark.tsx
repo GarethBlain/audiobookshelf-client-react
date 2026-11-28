@@ -19,16 +19,16 @@ const KIND_LABELS = {
 
 interface RatingMarkProps {
   rating: LibraryRating | undefined
-  /** Makes this the mark shown in front of an author's name: the number then a star, with the name heading the pop-up */
-  authorName?: string
+  /** Heads the pop-up, to say whose rating this is where a line names several authors or a name is cut short */
+  heading?: string
   className?: string
 }
 
 /**
- * The one rating shown for a book, podcast or author in a list, with all of its ratings in a pop-up.
- * Renders nothing when there is no rating.
+ * The one rating shown for a book, podcast, author or series in a list, with all of its ratings in a pop-up.
+ * It goes after the name of what it rates. Renders nothing when there is no rating.
  */
-export default function RatingMark({ rating, authorName, className }: RatingMarkProps) {
+export default function RatingMark({ rating, heading, className }: RatingMarkProps) {
   const t = useTypeSafeTranslations()
   const primaryInputCanHover = usePrimaryInputCanHover()
   const mark = getRatingMark(rating)
@@ -47,30 +47,30 @@ export default function RatingMark({ rating, authorName, className }: RatingMark
       position="bottom"
       openOnClick={!primaryInputCanHover}
       tooltipClassName="text-start"
-      className={mergeClasses('inline-flex items-center', className)}
+      className={mergeClasses('inline', className)}
       text={
         <>
-          {authorName && <span className="block font-semibold">{authorName}</span>}
+          {heading && <span className="block font-semibold">{heading}</span>}
           {lines.map((line) => (
             <StarRating key={line.kind} kind={line.kind} value={line.value} count={line.count} label={t(KIND_LABELS[line.kind])} className="flex" />
           ))}
         </>
       }
     >
-      <StarRating short numberFirst={!!authorName} kind={mark.kind} value={mark.value} label={t(KIND_LABELS[mark.kind])} />
+      <StarRating short kind={mark.kind} value={mark.value} label={t(KIND_LABELS[mark.kind])} />
     </TooltipCore>
   )
 }
 
-/** The rating mark of a book or podcast, shown at the end of its title on a card */
-export function ItemRatingMark({ media, className }: { media: LibraryItem['media']; className?: string }) {
-  const { itemRatings } = useLibraryRatings()
-  return <RatingMark rating={media.id ? itemRatings.get(media.id) : undefined} className={className} />
+/** The rating mark of a book, podcast, author or series, shown at the end of its name on a card */
+export function EntityRatingMark({ id, heading, className }: { id: string | undefined; heading?: string; className?: string }) {
+  const { ratingsById } = useLibraryRatings()
+  return <RatingMark rating={id ? ratingsById.get(id) : undefined} heading={heading} className={className} />
 }
 
-/** A card's author line with each author's rating mark in front of their name */
+/** A card's author line with each author's rating mark after their name */
 export function RatedAuthorLine({ text, media }: { text: string; media: LibraryItem['media'] }) {
-  const { authorRatings } = useLibraryRatings()
+  const { authorRatingsByName: authorRatings } = useLibraryRatings()
   const authorLine = 'authorName' in media.metadata ? media.metadata.authorName : null
 
   // The line can show something else, such as "Last, First" names while sorting by author
@@ -79,8 +79,8 @@ export function RatedAuthorLine({ text, media }: { text: string; media: LibraryI
   return splitAuthorLine(text).map((name, index) => (
     <Fragment key={index}>
       {index > 0 && ', '}
-      <RatingMark rating={authorRatings.get(name)} authorName={name} className="me-[0.25em]" />
       {name}
+      <RatingMark rating={authorRatings.get(name)} heading={name} className="ms-[0.25em]" />
     </Fragment>
   ))
 }

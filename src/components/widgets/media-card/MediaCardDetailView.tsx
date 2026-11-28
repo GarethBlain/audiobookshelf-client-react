@@ -1,6 +1,6 @@
 'use client'
 
-import { ItemRatingMark, RatedAuthorLine } from '@/components/reviews/RatingMark'
+import { EntityRatingMark, RatedAuthorLine } from '@/components/reviews/RatingMark'
 import SkeletonBar from '@/components/ui/SkeletonBar'
 import TruncatingTooltipText from '@/components/ui/TruncatingTooltipText'
 import ExplicitIndicator from '@/components/widgets/ExplicitIndicator'
@@ -61,8 +61,8 @@ export default function MediaCardDetailView({
             <div className="min-w-0 flex-1">
               <TruncatingTooltipText lazy text={displayTitle} position="bottom" />
             </div>
+            {showRatings && <EntityRatingMark id={media.id} className="ms-1 shrink-0" />}
             {isExplicit && <ExplicitIndicator className="ms-1 shrink-0" />}
-            {showRatings && <ItemRatingMark media={media} className="ms-1 shrink-0" />}
           </div>
         )}
       </div>

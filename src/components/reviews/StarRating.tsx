@@ -59,8 +59,6 @@ interface StarRatingProps {
   onChange?: (value: number | null) => void
   /** Shows the icon and the number instead of five stars */
   short?: boolean
-  /** Short form only: the number then a star, as shown in front of an author's name */
-  numberFirst?: boolean
   /** Leaves out the icon in front of the stars, for when a heading next to them already shows it */
   hideIcon?: boolean
   /** How many ratings an average is made of, shown after the stars */
@@ -73,7 +71,7 @@ interface StarRatingProps {
  * Every rating in the app is drawn by this component: five stars, the short icon-and-number form used in lists,
  * or clickable stars for setting a rating.
  */
-export default function StarRating({ value, kind, label, onChange, short, numberFirst, hideIcon, count, className, disabled }: StarRatingProps) {
+export default function StarRating({ value, kind, label, onChange, short, hideIcon, count, className, disabled }: StarRatingProps) {
   const t = useTypeSafeTranslations()
   const [hoverValue, setHoverValue] = useState<number | null>(null)
   const { icon, colorClass } = KIND_STYLES[kind]
@@ -82,14 +80,10 @@ export default function StarRating({ value, kind, label, onChange, short, number
   if (short) {
     if (!value) return null
     return (
-      <span role="img" aria-label={ariaLabel} className={mergeClasses('inline-flex items-center font-semibold', colorClass, className)}>
-        {!numberFirst && <RatingKindIcon kind={kind} />}
+      // Kept inline so the number sits on the same baseline as the name it follows
+      <span role="img" aria-label={ariaLabel} className={mergeClasses('font-semibold whitespace-nowrap', colorClass, className)}>
+        <RatingKindIcon kind={kind} className="align-[-0.17em]!" />
         {value}
-        {numberFirst && (
-          <span className="material-symbols fill text-[1em]" aria-hidden>
-            star
-          </span>
-        )}
       </span>
     )
   }

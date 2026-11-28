@@ -35,7 +35,7 @@ export interface RelatedReviewSummary {
   ratingCount: number
 }
 
-/** Ratings of one book, podcast or author, as listed for a whole library */
+/** Ratings of one book, podcast, author or series, as listed for a whole library */
 export interface LibraryRating {
   id: string
   myPublicRating: number | null
@@ -49,6 +49,7 @@ export interface LibraryRatingsResponse {
   /** Books or podcasts, by the type of library */
   items: LibraryRating[]
   authors: (LibraryRating & { name: string })[]
+  series: LibraryRating[]
 }
 
 export interface EntityReviewsResponse {

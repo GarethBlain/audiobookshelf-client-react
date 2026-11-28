@@ -58,11 +58,6 @@ describe('<StarRating />', () => {
       cy.get('[role="img"]').should('have.text', 'star4.3').and('have.class', 'text-rating-average')
     })
 
-    it('shows the number then a star in front of a name', () => {
-      cy.mount(<StarRating short numberFirst kind="public" value={4} label="Public rating" />)
-      cy.get('[role="img"]').should('have.text', '4star').and('have.class', 'text-rating-public')
-    })
-
     it('shows nothing when not rated', () => {
       cy.mount(<StarRating short kind="public" value={null} label="Public rating" />)
       cy.get('[role="img"]').should('not.exist')

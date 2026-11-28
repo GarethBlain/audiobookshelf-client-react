@@ -1,5 +1,6 @@
 'use client'
 
+import { EntityRatingMark } from '@/components/reviews/RatingMark'
 import MediaCardFrame from '@/components/widgets/media-card/MediaCardFrame'
 import MediaCardOverlayContainer from '@/components/widgets/media-card/MediaCardOverlayContainer'
 import MediaCardStandardFooter from '@/components/widgets/media-card/MediaCardStandardFooter'
@@ -264,8 +265,9 @@ function SeriesCard(props: SeriesCardProps) {
         isAlternativeBookshelfView ? (
           // Detail view footer
           <div cy-id="detailBottomText" className="relative inset-s-0 inset-e-0 z-30 mx-auto rounded-md py-[0.25em] text-center">
-            <p cy-id="detailBottomDisplayTitle" className="truncate" style={{ fontSize: `${labelFontSize}em` }}>
-              {displayTitle}
+            <p cy-id="detailBottomDisplayTitle" className="flex items-center justify-center" style={{ fontSize: `${labelFontSize}em` }}>
+              <span className="truncate">{displayTitle}</span>
+              <EntityRatingMark id={series.id} className="ms-1 shrink-0" />
             </p>
             {displaySortLine && (
               <p cy-id="detailBottomSortLine" className="text-foreground-muted truncate" style={{ fontSize: '0.8em' }}>

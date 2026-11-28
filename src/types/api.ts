@@ -1322,6 +1322,7 @@ export interface PersonalizedShelf {
     | 'discover'
     | 'listen-again'
     | 'read-again'
+    | 'finished-unrated'
     | 'newest-authors'
   label: string
   labelStringKey: string

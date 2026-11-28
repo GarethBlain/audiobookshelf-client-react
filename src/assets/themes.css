@@ -59,6 +59,10 @@
   --tc-track-bg: #374151;
   --tc-track-progress: #e5e7eb;
 
+  --tc-rating-average: #facc15;
+  --tc-rating-public: #4ade80;
+  --tc-rating-private: #38bdf8;
+
   /* Listening stats heatmap */
   --heatmap-bg-color: #232323;
   --heatmap-intensity-0: rgb(45, 45, 45);
@@ -143,6 +147,10 @@
   --tc-track-bg: #d1d5db;
   --tc-track-progress: #374151;
 
+  --tc-rating-average: #f08804;
+  --tc-rating-public: #16a34a;
+  --tc-rating-private: #0284c7;
+
   --heatmap-bg-color: #ffffff;
   --heatmap-intensity-0: #eff2f5;
   --heatmap-intensity-1: #aceebb;
@@ -212,6 +220,10 @@
 
   --tc-track-bg: #1f2937;
   --tc-track-progress: #f3f4f6;
+
+  --tc-rating-average: #facc15;
+  --tc-rating-public: #4ade80;
+  --tc-rating-private: #38bdf8;
 
   --heatmap-bg-color: #000000;
   --heatmap-intensity-0: rgb(45, 45, 45);

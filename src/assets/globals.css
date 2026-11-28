@@ -119,6 +119,9 @@
 
   --color-track-bg: var(--tc-track-bg);
   --color-track-progress: var(--tc-track-progress);
+  --color-rating-average: var(--tc-rating-average);
+  --color-rating-public: var(--tc-rating-public);
+  --color-rating-private: var(--tc-rating-private);
   --color-heatmap-bg: var(--heatmap-bg-color);
 }
 

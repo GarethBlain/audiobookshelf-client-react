@@ -6,11 +6,12 @@ import ModalFooter from '@/components/modals/ModalFooter'
 import ModalOuterContent from '@/components/modals/ModalOuterContent'
 import TextareaInput from '@/components/ui/TextareaInput'
 import ConfirmDialog from '@/components/widgets/ConfirmDialog'
+import { useLibraryRatings } from '@/contexts/LibraryRatingsContext'
 import { useGlobalToast } from '@/contexts/ToastContext'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import type { OwnReview, ReviewEntityType } from '@/types/reviews'
 import { useEffect, useState } from 'react'
-import StarRating from './StarRating'
+import StarRating, { RatingKindIcon } from './StarRating'
 
 /** The server rejects a review or note longer than this */
 const MAX_TEXT_LENGTH = 10000
@@ -29,6 +30,7 @@ interface ReviewModalProps {
 export default function ReviewModal({ isOpen, onClose, entityType, entityId, entityName, review, onSaved }: ReviewModalProps) {
   const t = useTypeSafeTranslations()
   const { showToast } = useGlobalToast()
+  const { reload: reloadLibraryRatings } = useLibraryRatings()
 
   const [processing, setProcessing] = useState(false)
   const [publicRating, setPublicRating] = useState<number | null>(null)
@@ -62,6 +64,7 @@ export default function ReviewModal({ isOpen, onClose, entityType, entityId, ent
       const saved = await saveReviewAction(entityType, entityId, values)
       showToast(t('ToastReviewSaved'), { type: 'success' })
       onSaved?.(saved)
+      reloadLibraryRatings()
       onClose()
     } catch (error) {
       console.error('Failed to save review', error)
@@ -78,6 +81,7 @@ export default function ReviewModal({ isOpen, onClose, entityType, entityId, ent
       await deleteReviewAction(entityType, entityId)
       showToast(t('ToastReviewDeleted'), { type: 'success' })
       onSaved?.(null)
+      reloadLibraryRatings()
       onClose()
     } catch (error) {
       console.error('Failed to delete review', error)
@@ -100,35 +104,28 @@ export default function ReviewModal({ isOpen, onClose, entityType, entityId, ent
       >
         <div className="flex max-h-[80vh] flex-col text-sm">
           <div className="flex flex-col gap-6 overflow-x-hidden overflow-y-auto p-4 sm:p-6">
-            <section className="flex flex-col gap-2" aria-labelledby="review-public-heading">
-              <div>
-                <h3 id="review-public-heading" className="text-base font-semibold">
-                  {t('HeaderReviewPublic')}
-                </h3>
-                <p className="text-foreground-muted text-xs">{t('MessageReviewPublicHelp')}</p>
-              </div>
-              <StarRating value={publicRating} onChange={setPublicRating} label={t('LabelReviewPublicRating')} disabled={processing} />
-              <TextareaInput value={publicReview} onChange={setPublicReview} placeholder={t('LabelReviewPublicPlaceholder')} rows={5} disabled={processing} />
-            </section>
-
             <section className="flex flex-col gap-2" aria-labelledby="review-private-heading">
               <div>
                 <h3 id="review-private-heading" className="flex items-center gap-1 text-base font-semibold">
-                  <span className="material-symbols text-base" aria-hidden>
-                    lock
-                  </span>
+                  <RatingKindIcon kind="private" />
                   {t('HeaderReviewPrivate')}
                 </h3>
                 <p className="text-foreground-muted text-xs">{t('MessageReviewPrivateHelp')}</p>
               </div>
-              <StarRating
-                value={privateRating}
-                onChange={setPrivateRating}
-                label={t('LabelReviewPrivateRating')}
-                colorClass="text-sky-400"
-                disabled={processing}
-              />
+              <StarRating kind="private" value={privateRating} onChange={setPrivateRating} label={t('LabelReviewPrivateRating')} disabled={processing} />
               <TextareaInput value={privateNotes} onChange={setPrivateNotes} placeholder={t('LabelReviewPrivatePlaceholder')} rows={4} disabled={processing} />
+            </section>
+
+            <section className="flex flex-col gap-2" aria-labelledby="review-public-heading">
+              <div>
+                <h3 id="review-public-heading" className="flex items-center gap-1 text-base font-semibold">
+                  <RatingKindIcon kind="public" />
+                  {t('HeaderReviewPublic')}
+                </h3>
+                <p className="text-foreground-muted text-xs">{t('MessageReviewPublicHelp')}</p>
+              </div>
+              <StarRating kind="public" value={publicRating} onChange={setPublicRating} label={t('LabelReviewPublicRating')} disabled={processing} />
+              <TextareaInput value={publicReview} onChange={setPublicReview} placeholder={t('LabelReviewPublicPlaceholder')} rows={5} disabled={processing} />
             </section>
           </div>
 

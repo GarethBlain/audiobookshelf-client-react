@@ -1,5 +1,6 @@
 'use client'
 
+import { ItemRatingMark, RatedAuthorLine } from '@/components/reviews/RatingMark'
 import SkeletonBar from '@/components/ui/SkeletonBar'
 import TruncatingTooltipText from '@/components/ui/TruncatingTooltipText'
 import ExplicitIndicator from '@/components/widgets/ExplicitIndicator'
@@ -14,6 +15,8 @@ interface MediaCardDetailViewProps {
   displayLineTwo: string
   isExplicit: boolean
   showSubtitles: boolean
+  /** Show the rating of the book or podcast and of its authors */
+  showRatings?: boolean
   orderBy?: string
   libraryItem: LibraryItem
   media: LibraryItem['media']
@@ -31,6 +34,7 @@ export default function MediaCardDetailView({
   displayLineTwo,
   isExplicit,
   showSubtitles,
+  showRatings = false,
   orderBy,
   libraryItem,
   media,
@@ -58,6 +62,7 @@ export default function MediaCardDetailView({
               <TruncatingTooltipText lazy text={displayTitle} position="bottom" />
             </div>
             {isExplicit && <ExplicitIndicator className="ms-1 shrink-0" />}
+            {showRatings && <ItemRatingMark media={media} className="ms-1 shrink-0" />}
           </div>
         )}
       </div>
@@ -79,7 +84,7 @@ export default function MediaCardDetailView({
         </p>
       ) : (
         <p cy-id="line2" className="text-foreground-muted truncate" style={{ fontSize: `${0.8}em` }}>
-          {displayLineTwo || '\u00A0'}
+          {showRatings && displayLineTwo ? <RatedAuthorLine text={displayLineTwo} media={media} /> : displayLineTwo || '\u00A0'}
         </p>
       )}
       {orderBy &&

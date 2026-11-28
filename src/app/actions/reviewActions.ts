@@ -1,7 +1,7 @@
 'use server'
 
 import { apiRequest } from '@/lib/api'
-import type { EntityReviewsResponse, OwnReview, ReviewEntityType, ReviewSettings, ReviewUpdatePayload } from '@/types/reviews'
+import type { EntityReviewsResponse, LibraryRatingsResponse, OwnReview, ReviewEntityType, ReviewSettings, ReviewUpdatePayload } from '@/types/reviews'
 
 function reviewPath(entityType: ReviewEntityType, entityId: string) {
   return `/api/reviews/${entityType}/${encodeURIComponent(entityId)}`
@@ -9,6 +9,11 @@ function reviewPath(entityType: ReviewEntityType, entityId: string) {
 
 export async function getEntityReviewsAction(entityType: ReviewEntityType, entityId: string): Promise<EntityReviewsResponse> {
   return apiRequest<EntityReviewsResponse>(reviewPath(entityType, entityId))
+}
+
+/** Ratings of a library's books or podcasts and of its authors, for showing next to them in lists */
+export async function getLibraryRatingsAction(libraryId: string): Promise<LibraryRatingsResponse> {
+  return apiRequest<LibraryRatingsResponse>(`/api/libraries/${encodeURIComponent(libraryId)}/ratings`)
 }
 
 /** Save the current user's review. Clearing every field removes it. */

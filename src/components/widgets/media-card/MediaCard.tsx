@@ -576,6 +576,7 @@ function MediaCard(props: MediaCardProps) {
               displayLineTwo={displayLineTwo}
               isExplicit={isExplicit}
               showSubtitles={showSubtitles}
+              showRatings={!episode}
               orderBy={orderBy}
               libraryItem={libraryItem}
               media={media}

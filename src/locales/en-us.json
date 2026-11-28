@@ -691,6 +691,7 @@
   "LabelReviewRatingCount": "{count} {count, plural, one {rating} other {ratings}}",
   "LabelReviewShowRatings": "Show ratings in the library",
   "LabelReviewStars": "{count} {count, plural, one {star} other {stars}}",
+  "LabelReviewStarsAndUnder": "{count} {count, plural, one {star} other {stars}} and under",
   "LabelReviewStarsAndUp": "{count} {count, plural, one {star} other {stars}} and up",
   "LabelReviewStarsOutOfFive": "{0} out of 5 stars",
   "LabelRowsPerPage": "Rows per page",

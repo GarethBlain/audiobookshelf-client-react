@@ -23,6 +23,8 @@ export interface DropdownItem {
   subtext?: string
   keepOpen?: boolean
   leftIcon?: React.ReactNode
+  /** Shown straight after the text, so the text stays in line with the other rows */
+  textIcon?: React.ReactNode
   rightIcon?: React.ReactNode
   disabled?: boolean
   /** Accessible name for the menu row (e.g. when visible text is not enough) */
@@ -419,6 +421,7 @@ export default function Dropdown({
     subtext: item.subtext,
     keepOpen: item.keepOpen,
     leftIcon: item.leftIcon,
+    textIcon: item.textIcon,
     rightIcon: item.rightIcon,
     ariaLabel: item.ariaLabel,
     subitems: item.subitems?.map((sub) => ({
@@ -475,9 +478,10 @@ export default function Dropdown({
           >
             <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-start" title={longLabel.trim() || undefined}>
               {selectedItem?.leftIcon && <span className="shrink-0">{selectedItem.leftIcon}</span>}
-              <span className="min-w-0 flex-1">
+              <span className={mergeClasses('min-w-0', !selectedItem?.textIcon && 'flex-1')}>
                 <DropdownItemLabel text={selectedText} subtext={selectedSubtext || undefined} />
               </span>
+              {selectedItem?.textIcon && <span className="shrink-0">{selectedItem.textIcon}</span>}
             </span>
             <span className="pointer-events-none ms-3 flex shrink-0 items-center">
               {rightIcon || <span className="material-symbols text-2xl">expand_more</span>}

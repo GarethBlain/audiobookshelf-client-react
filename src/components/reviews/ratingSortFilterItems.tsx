@@ -6,30 +6,37 @@ import { RatingKindIcon } from './StarRating'
 
 type Translate = ReturnType<typeof useTypeSafeTranslations>
 
-/** The user's own ratings are filtered by an exact number of stars */
-const OWN_STARS = [5, 4, 3, 2, 1]
-/** The average is filtered by a number of stars and up */
-const AVERAGE_STARS = [4, 3, 2]
+/**
+ * A number of stars is that many exactly, with "+" that many and up, with "-" that many and under.
+ * The user's own ratings are whole stars, so they get every exact number and the most useful ranges.
+ */
+const OWN_STARS = ['5', '4', '3', '2', '1', '4+', '3+', '2-']
+/** An average is rarely a whole number, so it only gets ranges */
+const AVERAGE_STARS = ['4+', '3+', '2+']
 
 const NOT_RATED = 'none'
 const FINISHED_NOT_RATED = 'finished-none'
 
-function getFilterValueText(kind: RatingMarkKind, value: string, t: Translate): string | null {
+function getFilterValueText(value: string, t: Translate): string | null {
   if (value === NOT_RATED) return t('LabelReviewNotRated')
   if (value === FINISHED_NOT_RATED) return t('LabelReviewFinishedNotRated')
 
-  const count = Number(value)
-  if (!Number.isInteger(count) || count < 1 || count > 5) return null
-  return kind === 'average' ? t('LabelReviewStarsAndUp', { count }) : t('LabelReviewStars', { count })
+  const [, stars, range] = /^([1-5])([+-]?)$/.exec(value) ?? []
+  if (!stars) return null
+
+  const count = Number(stars)
+  if (range === '+') return t('LabelReviewStarsAndUp', { count })
+  if (range === '-') return t('LabelReviewStarsAndUnder', { count })
+  return t('LabelReviewStars', { count })
 }
 
 function getMenuItem(kind: RatingMarkKind, t: Translate): DropdownItem {
   return {
     text: t(RATING_LABEL_KEYS[kind]),
     value: RATING_KEYS[kind],
-    // The same width for every kind, so the names line up in the menu
-    leftIcon: (
-      <span className="flex w-5 justify-center">
+    // After the name, like the rating marks on the cards, so the name lines up with the rest of the menu
+    textIcon: (
+      <span className="flex">
         <RatingKindIcon kind={kind} className="flex text-base" />
       </span>
     )
@@ -52,8 +59,8 @@ export function getRatingFilterItems(t: Translate, withFinished: boolean): Dropd
     return {
       ...getMenuItem(kind, t),
       subitems: values.map((value) => ({
-        text: getFilterValueText(kind, String(value), t) ?? String(value),
-        value: `${RATING_KEYS[kind]}.${filterEncode(String(value))}`
+        text: getFilterValueText(value, t) ?? value,
+        value: `${RATING_KEYS[kind]}.${filterEncode(value)}`
       }))
     }
   })
@@ -66,7 +73,7 @@ export function getRatingFilterText(filterBy: string, t: Translate): string | nu
   if (!kind) return null
 
   try {
-    const valueText = getFilterValueText(kind, filterDecode(rest.join('.')), t)
+    const valueText = getFilterValueText(filterDecode(rest.join('.')), t)
     return valueText ? t('LabelReviewFilterWithValue', { 0: t(RATING_LABEL_KEYS[kind]), 1: valueText }) : null
   } catch {
     return null

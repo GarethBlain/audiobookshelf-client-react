@@ -8,6 +8,7 @@ interface DropdownMenuItem {
   value: string | number
   subtext?: string
   leftIcon?: React.ReactNode
+  textIcon?: React.ReactNode
   subitems?: { text: string; value: string | number }[]
 }
 
@@ -340,6 +341,21 @@ describe('<DropdownMenu />', () => {
       cy.get('[role="listbox"] > li').eq(0).find('[cy-id="library-icon-span"]').should('have.class', 'icon-books-1')
       cy.get('[role="listbox"] > li').eq(0).should('contain.text', 'Books')
       cy.get('[role="listbox"] > li').eq(1).find('[cy-id="library-icon-span"]').should('have.class', 'icon-podcast')
+    })
+  })
+
+  describe('textIcon', () => {
+    it('renders textIcon straight after item text, leaving the text in line with the other items', () => {
+      const items: DropdownMenuItem[] = [
+        { text: 'Books', value: 'books', textIcon: <LibraryIcon icon="books-1" decorative /> },
+        { text: 'Podcasts', value: 'podcasts' }
+      ]
+      cy.mount(<DropdownMenu {...defaultProps} items={items} />)
+      cy.get('[role="listbox"] > li').eq(0).find('[title="Books"]').next().find('[cy-id="library-icon-span"]').should('have.class', 'icon-books-1')
+      cy.get('[role="listbox"] > li').then(($items) => {
+        const textStart = (index: number) => $items.eq(index).find('[title]')[0].getBoundingClientRect().left
+        expect(textStart(0)).to.eq(textStart(1))
+      })
     })
   })
 

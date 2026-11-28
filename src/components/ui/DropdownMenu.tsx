@@ -20,6 +20,8 @@ export interface DropdownMenuItem {
   subtext?: string
   keepOpen?: boolean
   leftIcon?: React.ReactNode
+  /** Shown straight after the text, so the text stays in line with the other rows */
+  textIcon?: React.ReactNode
   rightIcon?: React.ReactNode
   /** Accessible name for the menu row (e.g. when visible text is not enough) */
   ariaLabel?: string
@@ -522,8 +524,9 @@ export default function DropdownMenu({
                 text={item.text}
                 subtext={item.subtext}
                 wrapText={wrapText}
-                className={mergeClasses(item.leftIcon ? 'ms-1.5' : 'ms-3', 'min-w-0 flex-1 text-sm')}
+                className={mergeClasses(item.leftIcon ? 'ms-1.5' : 'ms-3', 'min-w-0 text-sm', !item.textIcon && 'flex-1')}
               />
+              {item.textIcon && <span className="ms-1.5 shrink-0">{item.textIcon}</span>}
             </div>
             {hasSubitems && (
               <div className="pointer-events-none absolute inset-y-0 right-2 flex h-full items-center">

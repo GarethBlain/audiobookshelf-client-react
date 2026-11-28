@@ -13,17 +13,33 @@ describe('rating sort and filter menu items', () => {
     expect(items.map((item) => item.text)).to.deep.eq(['LabelReviewPrivateRating', 'LabelReviewPublicRating', 'LabelReviewAverageRating'])
   })
 
+  it('puts the icon after the name, so the name lines up with the rest of the menu', () => {
+    for (const item of [...getRatingSortItems(t), ...getRatingFilterItems(t, true)]) {
+      expect(item.textIcon).to.not.eq(undefined)
+      expect(item.leftIcon).to.eq(undefined)
+    }
+  })
+
   it('offers one filter group per kind of rating, each with its own values', () => {
     const [privateGroup, publicGroup, averageGroup] = getRatingFilterItems(t, false)
 
+    const ownValues = ['5', '4', '3', '2', '1', '4+', '3+', '2-', 'none']
+
     expect(privateGroup.value).to.eq('privateRating')
-    expect(privateGroup.subitems?.map((subitem) => subitem.value)).to.deep.eq(
-      ['5', '4', '3', '2', '1', 'none'].map((value) => `privateRating.${filterEncode(value)}`)
-    )
-    expect(publicGroup.subitems?.map((subitem) => subitem.value)).to.deep.eq(
-      ['5', '4', '3', '2', '1', 'none'].map((value) => `publicRating.${filterEncode(value)}`)
-    )
-    expect(averageGroup.subitems?.map((subitem) => subitem.value)).to.deep.eq(['4', '3', '2', 'none'].map((value) => `averageRating.${filterEncode(value)}`))
+    expect(privateGroup.subitems?.map((subitem) => subitem.value)).to.deep.eq(ownValues.map((value) => `privateRating.${filterEncode(value)}`))
+    expect(publicGroup.subitems?.map((subitem) => subitem.value)).to.deep.eq(ownValues.map((value) => `publicRating.${filterEncode(value)}`))
+    expect(privateGroup.subitems?.map((subitem) => subitem.text)).to.deep.eq([
+      'LabelReviewStars 5',
+      'LabelReviewStars 4',
+      'LabelReviewStars 3',
+      'LabelReviewStars 2',
+      'LabelReviewStars 1',
+      'LabelReviewStarsAndUp 4',
+      'LabelReviewStarsAndUp 3',
+      'LabelReviewStarsAndUnder 2',
+      'LabelReviewNotRated'
+    ])
+    expect(averageGroup.subitems?.map((subitem) => subitem.value)).to.deep.eq(['4+', '3+', '2+', 'none'].map((value) => `averageRating.${filterEncode(value)}`))
     expect(averageGroup.subitems?.map((subitem) => subitem.text)).to.deep.eq([
       'LabelReviewStarsAndUp 4',
       'LabelReviewStarsAndUp 3',
@@ -43,7 +59,10 @@ describe('rating sort and filter menu items', () => {
 
   it('describes a rating filter that is in use', () => {
     expect(getRatingFilterText(`privateRating.${filterEncode('5')}`, t)).to.eq('LabelReviewFilterWithValue LabelReviewPrivateRating LabelReviewStars 5')
-    expect(getRatingFilterText(`averageRating.${filterEncode('4')}`, t)).to.eq('LabelReviewFilterWithValue LabelReviewAverageRating LabelReviewStarsAndUp 4')
+    expect(getRatingFilterText(`averageRating.${filterEncode('4+')}`, t)).to.eq('LabelReviewFilterWithValue LabelReviewAverageRating LabelReviewStarsAndUp 4')
+    expect(getRatingFilterText(`privateRating.${filterEncode('2-')}`, t)).to.eq(
+      'LabelReviewFilterWithValue LabelReviewPrivateRating LabelReviewStarsAndUnder 2'
+    )
     expect(getRatingFilterText(`publicRating.${filterEncode('finished-none')}`, t)).to.eq(
       'LabelReviewFilterWithValue LabelReviewPublicRating LabelReviewFinishedNotRated'
     )
@@ -53,5 +72,6 @@ describe('rating sort and filter menu items', () => {
     expect(getRatingFilterText('all', t)).to.eq(null)
     expect(getRatingFilterText(`genres.${filterEncode('Fantasy')}`, t)).to.eq(null)
     expect(getRatingFilterText(`privateRating.${filterEncode('9')}`, t)).to.eq(null)
+    expect(getRatingFilterText(`privateRating.${filterEncode('4-5')}`, t)).to.eq(null)
   })
 })

@@ -26,6 +26,7 @@ function createMockUser(overrides: Partial<User> = {}): User {
     permissions: DEFAULT_MOCK_USER_PERMISSIONS,
     mediaProgress: [],
     seriesHideFromContinueListening: [],
+    reviewPromptOnFinish: true,
     bookmarks: [],
     isActive: true,
     isLocked: false,

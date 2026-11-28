@@ -20,6 +20,7 @@ const mockUser: User = {
   },
   mediaProgress: [],
   seriesHideFromContinueListening: [],
+  reviewPromptOnFinish: true,
   bookmarks: [],
   isActive: true,
   isLocked: false,

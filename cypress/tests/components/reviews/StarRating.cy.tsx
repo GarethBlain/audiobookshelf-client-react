@@ -30,7 +30,7 @@ describe('<StarRating />', () => {
       cy.get('[cy-id="star"] .text-rating-private').should('exist')
     })
 
-    it('shows no icon in front of an average', () => {
+    it('shows no icon in front of an average without a count', () => {
       cy.mount(<StarRating kind="average" value={4} label="Average rating" />)
       cy.get('[role="img"]').prev().should('not.exist')
     })
@@ -40,9 +40,10 @@ describe('<StarRating />', () => {
       cy.contains('.material-symbols', 'lock').should('not.exist')
     })
 
-    it('shows how many ratings an average is made of', () => {
+    it('shows how many ratings an average is made of in a bubble in front of the stars', () => {
       cy.mount(<StarRating kind="average" value={4.3} count={12} label="Average rating" />)
-      cy.contains('(12 ratings)').should('exist')
+      cy.get('[cy-id="averageBubble"]').should('have.text', '12').and('have.attr', 'aria-label', '12 ratings')
+      cy.get('[cy-id="averageBubble"]').next().should('have.attr', 'aria-label', 'Average rating: 4.3 out of 5 stars')
     })
   })
 
@@ -53,9 +54,10 @@ describe('<StarRating />', () => {
       cy.get('[cy-id="star"]').should('not.exist')
     })
 
-    it('shows a star for an average', () => {
+    it('shows a star in a bubble for an average', () => {
       cy.mount(<StarRating short kind="average" value={4.3} label="Average rating" />)
       cy.get('[role="img"]').should('have.text', 'star4.3').and('have.class', 'text-rating-average')
+      cy.get('[cy-id="averageBubble"]').should('have.text', 'star').and('have.attr', 'aria-hidden', 'true')
     })
 
     it('shows nothing when not rated', () => {

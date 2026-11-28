@@ -93,7 +93,7 @@ function RelatedRating({ related, libraryId }: { related: RelatedReviewSummary; 
       {related.myPrivateRating ? <StarRating kind="private" value={related.myPrivateRating} label={t('LabelReviewPrivateRating')} /> : null}
       {related.myPublicRating ? <StarRating kind="public" value={related.myPublicRating} label={t('LabelReviewPublicRating')} /> : null}
       {!related.myPublicRating && !related.myPrivateRating && related.ratingCount > 0 && related.averageRating ? (
-        <StarRating kind="average" value={related.averageRating} label={t('LabelReviewAverageRating')} />
+        <StarRating kind="average" value={related.averageRating} count={related.ratingCount} label={t('LabelReviewAverageRating')} />
       ) : null}
       {!hasAnyRating && <span className="text-foreground-subdued">{t('LabelReviewNotRated')}</span>}
     </li>

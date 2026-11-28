@@ -686,7 +686,7 @@
   "LabelReviewPromptOnFinish": "Ask me to rate a book when I finish or stop listening to it",
   "LabelReviewPublicPlaceholder": "Write a review",
   "LabelReviewPublicRating": "Public rating",
-  "LabelReviewRatingCount": "({count} {count, plural, one {rating} other {ratings}})",
+  "LabelReviewRatingCount": "{count} {count, plural, one {rating} other {ratings}}",
   "LabelReviewShowRatings": "Show ratings in the library",
   "LabelReviewStarsOutOfFive": "{0} out of 5 stars",
   "LabelRowsPerPage": "Rows per page",

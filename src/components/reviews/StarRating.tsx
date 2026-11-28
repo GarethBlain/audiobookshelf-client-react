@@ -17,12 +17,41 @@ const KIND_STYLES: Record<RatingMarkKind, { icon: string | null; colorClass: str
   private: { icon: 'lock', colorClass: 'text-rating-private' }
 }
 
-/** The icon that stands for a kind of rating. The average has no icon of its own, so a star stands for it. */
+/**
+ * The speech bubble that stands for everyone's ratings. It holds how many ratings there are, or a star where a count
+ * next to the rating's number would be misread. What is inside takes the page colour, like the empty part of a star.
+ */
+function AverageBubble({ count, className }: { count?: number; className?: string }) {
+  const t = useTypeSafeTranslations()
+  const countLabel = count === undefined ? undefined : t('LabelReviewRatingCount', { count })
+
+  return (
+    <span
+      cy-id="averageBubble"
+      role={countLabel ? 'img' : undefined}
+      aria-label={countLabel}
+      aria-hidden={!countLabel}
+      title={countLabel}
+      className={mergeClasses(
+        'bg-rating-average text-bg relative inline-flex h-[0.92em] min-w-[1em] shrink-0 items-center justify-center rounded-[0.25em] rounded-es-none px-[0.2em] leading-none font-bold',
+        // The tail hangs below the box and takes no room, so the box lines up with the other icons
+        "after:border-t-rating-average after:absolute after:start-0 after:top-[calc(100%-1px)] after:border-e-[0.3em] after:border-t-[0.25em] after:border-e-transparent after:content-['']",
+        className
+      )}
+    >
+      {count === undefined ? <span className="material-symbols fill text-[0.78em]">star</span> : <span className="text-[0.625em]">{count}</span>}
+    </span>
+  )
+}
+
+/** The icon that stands for a kind of rating. The average has no icon of its own, so a bubble with a star stands for it. */
 export function RatingKindIcon({ kind, className }: { kind: RatingMarkKind; className?: string }) {
   const { icon, colorClass } = KIND_STYLES[kind]
+  if (!icon) return <AverageBubble className={className} />
+
   return (
     <span className={mergeClasses('material-symbols fill text-[1em]', colorClass, className)} aria-hidden>
-      {icon ?? 'star'}
+      {icon}
     </span>
   )
 }
@@ -61,7 +90,7 @@ interface StarRatingProps {
   short?: boolean
   /** Leaves out the icon in front of the stars, for when a heading next to them already shows it */
   hideIcon?: boolean
-  /** How many ratings an average is made of, shown after the stars */
+  /** How many ratings an average is made of, shown in a bubble in front of the stars */
   count?: number
   className?: string
   disabled?: boolean
@@ -82,7 +111,7 @@ export default function StarRating({ value, kind, label, onChange, short, hideIc
     return (
       // Kept inline so the number sits on the same baseline as the name it follows
       <span role="img" aria-label={ariaLabel} className={mergeClasses('font-semibold whitespace-nowrap', colorClass, className)}>
-        <RatingKindIcon kind={kind} className="align-[-0.17em]!" />
+        <RatingKindIcon kind={kind} className={icon ? 'align-[-0.17em]!' : 'me-[0.12em] align-[-0.06em] text-[1.06em]'} />
         {value}
       </span>
     )
@@ -98,10 +127,10 @@ export default function StarRating({ value, kind, label, onChange, short, hideIc
     return (
       <span className={mergeClasses('inline-flex items-center gap-[0.25em]', className)}>
         {icon && !hideIcon && <RatingKindIcon kind={kind} className="text-[1.2em]" />}
+        {count !== undefined && !hideIcon && <AverageBubble count={count} className="text-[1.2em]" />}
         <span role="img" aria-label={ariaLabel} className="inline-flex items-center px-[0.1em]">
           {stars}
         </span>
-        {count !== undefined && <span className="text-foreground-muted">{t('LabelReviewRatingCount', { count })}</span>}
       </span>
     )
   }

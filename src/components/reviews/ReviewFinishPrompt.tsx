@@ -3,6 +3,7 @@
 import { getEntityReviewsAction } from '@/app/actions/reviewActions'
 import { useMediaContext } from '@/contexts/MediaContext'
 import { useUser } from '@/contexts/UserContext'
+import { getBookIdToRate } from '@/lib/reviewPrompt'
 import type { MediaProgress } from '@/types/api'
 import type { OwnReview } from '@/types/reviews'
 import { useEffect, useRef, useState } from 'react'
@@ -12,14 +13,6 @@ interface PromptBook {
   bookId: string
   title: string
   review: OwnReview | null
-}
-
-/** A book that left this tab's player this recently still counts as played here, as the player can close before its finished progress arrives */
-const PLAYER_CLOSED_GRACE_MS = 10000
-
-/** The user is done with a book once it is finished or removed from continue listening */
-function isDone(progress: MediaProgress) {
-  return progress.isFinished || !!progress.hideFromContinueListening
 }
 
 /**
@@ -47,24 +40,17 @@ export default function ReviewFinishPrompt() {
     }
   }, [streamLibraryItemId])
 
-  // Whether the user was done with each book the last time their progress changed, by media progress id
-  const wasDoneRef = useRef<Map<string, boolean> | null>(null)
+  // The user's media progress before it last changed
+  const previousProgressRef = useRef<MediaProgress[] | null>(null)
 
   useEffect(() => {
-    const wasDone = wasDoneRef.current
-    const bookProgress = (user.mediaProgress ?? []).filter((progress) => progress.mediaItemType === 'book' && progress.mediaItemId)
-    wasDoneRef.current = new Map(bookProgress.map((progress) => [progress.id, isDone(progress)]))
-    if (!wasDone || !shouldPrompt) return
+    const previousProgress = previousProgressRef.current
+    const mediaProgress = user.mediaProgress ?? []
+    previousProgressRef.current = mediaProgress
+    if (!previousProgress || !shouldPrompt) return
 
-    // Several books changing at once is a batch update, which the finished-unrated shelf covers
-    const newlyDone = bookProgress.filter((progress) => isDone(progress) && !wasDone.get(progress.id))
-    if (newlyDone.length !== 1) return
-    const { mediaItemId: bookId, libraryItemId } = newlyDone[0]
+    const bookId = getBookIdToRate(previousProgress, mediaProgress, leftPlayerAtRef.current, document.visibilityState === 'visible')
     if (!bookId) return
-
-    const leftPlayerAt = leftPlayerAtRef.current.get(libraryItemId)
-    const playedHere = leftPlayerAt === null || (leftPlayerAt !== undefined && Date.now() - leftPlayerAt < PLAYER_CLOSED_GRACE_MS)
-    if (document.visibilityState !== 'visible' && !playedHere) return
 
     const promptIfUnrated = async () => {
       try {

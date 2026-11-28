@@ -12,6 +12,8 @@ import { createPortal } from 'react-dom'
 export interface DropdownMenuSubitem {
   text: string
   value: string | number
+  /** Draws a line above the row, where a new group of rows starts */
+  startsGroup?: boolean
 }
 
 export interface DropdownMenuItem {
@@ -223,7 +225,8 @@ function DropdownSubmenu({
           className={mergeClasses(
             'text-foreground hover:bg-dropdown-item-hover relative cursor-pointer py-2',
             focusedSubIndex === subitemIndex ? 'bg-dropdown-item-focused' : '',
-            highlightSelected && isSelectedValue(isItemSelected, subitem) ? 'text-dropdown-item-selected' : ''
+            highlightSelected && isSelectedValue(isItemSelected, subitem) ? 'text-dropdown-item-selected' : '',
+            subitem.startsGroup && subitemIndex > 0 && 'border-dropdown-menu-border border-t'
           )}
           role="option"
           tabIndex={-1}

@@ -15,6 +15,8 @@ const CLEAR_ITEM_VALUE = '__dropdown_clear__'
 export interface DropdownSubitem {
   text: string
   value: string | number
+  /** Draws a line above the row, where a new group of rows starts */
+  startsGroup?: boolean
 }
 
 export interface DropdownItem {
@@ -426,7 +428,8 @@ export default function Dropdown({
     ariaLabel: item.ariaLabel,
     subitems: item.subitems?.map((sub) => ({
       text: sub.text,
-      value: sub.value
+      value: sub.value,
+      startsGroup: sub.startsGroup
     }))
   }))
 

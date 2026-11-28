@@ -9,7 +9,7 @@ interface DropdownMenuItem {
   subtext?: string
   leftIcon?: React.ReactNode
   textIcon?: React.ReactNode
-  subitems?: { text: string; value: string | number }[]
+  subitems?: { text: string; value: string | number; startsGroup?: boolean }[]
 }
 
 describe('<DropdownMenu />', () => {
@@ -356,6 +356,26 @@ describe('<DropdownMenu />', () => {
         const textStart = (index: number) => $items.eq(index).find('[title]')[0].getBoundingClientRect().left
         expect(textStart(0)).to.eq(textStart(1))
       })
+    })
+  })
+
+  describe('startsGroup', () => {
+    it('draws a line above a subitem that starts a new group', () => {
+      const items: DropdownMenuItem[] = [
+        {
+          text: 'Parent',
+          value: 'parent',
+          subitems: [
+            { text: 'Sub 1', value: 'sub1' },
+            { text: 'Sub 2', value: 'sub2', startsGroup: true },
+            { text: 'Sub 3', value: 'sub3' }
+          ]
+        }
+      ]
+      cy.mount(<DropdownMenu {...defaultProps} items={items} focusedIndex={-1} openSubmenuIndex={0} />)
+      cy.get('[role="menu"] li[role="option"]').eq(1).should('have.class', 'border-t')
+      cy.get('[role="menu"] li[role="option"]').eq(0).should('not.have.class', 'border-t')
+      cy.get('[role="menu"] li[role="option"]').eq(2).should('not.have.class', 'border-t')
     })
   })
 

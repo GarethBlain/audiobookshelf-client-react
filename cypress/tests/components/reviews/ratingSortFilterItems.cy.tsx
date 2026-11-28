@@ -48,6 +48,15 @@ describe('rating sort and filter menu items', () => {
     ])
   })
 
+  it('starts a new group of rows at the ranges and at not rated', () => {
+    const [privateGroup, publicGroup, averageGroup] = getRatingFilterItems(t, true)
+    const groupStarts = (group: typeof privateGroup) => group.subitems?.filter((subitem) => subitem.startsGroup).map((subitem) => subitem.text)
+
+    expect(groupStarts(privateGroup)).to.deep.eq(['LabelReviewStarsAndUp 4', 'LabelReviewNotRated'])
+    expect(groupStarts(publicGroup)).to.deep.eq(['LabelReviewStarsAndUp 4', 'LabelReviewNotRated'])
+    expect(groupStarts(averageGroup)).to.deep.eq(['LabelReviewNotRated'])
+  })
+
   it('adds finished without that rating to the private and public groups only', () => {
     const [privateGroup, publicGroup, averageGroup] = getRatingFilterItems(t, true)
     const lastValue = (group: typeof privateGroup) => group.subitems?.at(-1)?.value

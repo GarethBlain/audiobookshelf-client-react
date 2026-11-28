@@ -10,9 +10,12 @@ type Translate = ReturnType<typeof useTypeSafeTranslations>
  * A number of stars is that many exactly, with "+" that many and up, with "-" that many and under.
  * The user's own ratings are whole stars, so they get every exact number and the most useful ranges.
  */
-const OWN_STARS = ['5', '4', '3', '2', '1', '4+', '3+', '2-']
+const OWN_STARS = [
+  ['5', '4', '3', '2', '1'],
+  ['4+', '3+', '2-']
+]
 /** An average is rarely a whole number, so it only gets ranges */
-const AVERAGE_STARS = ['4+', '3+', '2+']
+const AVERAGE_STARS = [['4+', '3+', '2+']]
 
 const NOT_RATED = 'none'
 const FINISHED_NOT_RATED = 'finished-none'
@@ -55,13 +58,17 @@ export function getRatingSortItems(t: Translate): DropdownItem[] {
  */
 export function getRatingFilterItems(t: Translate, withFinished: boolean): DropdownItem[] {
   return RATING_KINDS.map((kind) => {
-    const values = kind === 'average' ? [...AVERAGE_STARS, NOT_RATED] : [...OWN_STARS, NOT_RATED, ...(withFinished ? [FINISHED_NOT_RATED] : [])]
+    // Each list is a group of rows, with a line between one group and the next
+    const groups = kind === 'average' ? [...AVERAGE_STARS, [NOT_RATED]] : [...OWN_STARS, [NOT_RATED, ...(withFinished ? [FINISHED_NOT_RATED] : [])]]
     return {
       ...getMenuItem(kind, t),
-      subitems: values.map((value) => ({
-        text: getFilterValueText(value, t) ?? value,
-        value: `${RATING_KEYS[kind]}.${filterEncode(value)}`
-      }))
+      subitems: groups.flatMap((values, groupIndex) =>
+        values.map((value, index) => ({
+          text: getFilterValueText(value, t) ?? value,
+          value: `${RATING_KEYS[kind]}.${filterEncode(value)}`,
+          startsGroup: groupIndex > 0 && index === 0
+        }))
+      )
     }
   })
 }

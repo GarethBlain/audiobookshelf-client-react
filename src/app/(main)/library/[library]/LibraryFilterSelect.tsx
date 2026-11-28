@@ -1,7 +1,9 @@
 'use client'
 
+import { getRatingFilterItems, getRatingFilterText } from '@/components/reviews/ratingSortFilterItems'
 import Dropdown, { DropdownItem } from '@/components/ui/Dropdown'
 import { useLibrary } from '@/contexts/LibraryContext'
+import { useUser } from '@/contexts/UserContext'
 import { useIsMobile } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { filterDecode, filterEncode } from '@/lib/filterUtils'
@@ -24,6 +26,8 @@ const FILTER_TYPE_MESSAGE_KEYS: Record<string, TranslationKey> = {
 
 export default function LibraryFilterSelect({ entityType = 'items', user }: LibraryFilterSelectProps) {
   const { filterBy, updateSetting, seriesFilterBy, library, filterData } = useLibrary()
+  const { serverSettings } = useUser()
+  const reviewsEnabled = !!serverSettings?.reviewsEnabled
   const t = useTypeSafeTranslations()
 
   const isSeries = entityType === 'series'
@@ -36,6 +40,9 @@ export default function LibraryFilterSelect({ entityType = 'items', user }: Libr
    */
   const getSelectedText = useCallback(() => {
     if (currentFilter === 'all') return t('LabelAll')
+
+    const ratingFilterText = getRatingFilterText(currentFilter, t)
+    if (ratingFilterText) return ratingFilterText
 
     // Check for filter types with encoded values
     if (currentFilter.includes('.')) {
@@ -267,6 +274,11 @@ export default function LibraryFilterSelect({ entityType = 'items', user }: Libr
         ]
       })
 
+      // Rating submenus, for the rating of the series itself
+      if (reviewsEnabled) {
+        items.push(...getRatingFilterItems(t, false))
+      }
+
       if (!isMobile) {
         items.unshift({ text: t('LabelAll'), value: 'all' })
       }
@@ -385,6 +397,11 @@ export default function LibraryFilterSelect({ entityType = 'items', user }: Libr
       })
     }
 
+    // Rating submenus (for both book and podcast)
+    if (reviewsEnabled) {
+      items.push(...getRatingFilterItems(t, isBook))
+    }
+
     if (isBook) {
       // Missing submenu
       items.push({
@@ -459,7 +476,7 @@ export default function LibraryFilterSelect({ entityType = 'items', user }: Libr
     }
 
     return items
-  }, [t, filterData, isBook, isSeries, user, isMobile])
+  }, [t, filterData, isBook, isSeries, user, isMobile, reviewsEnabled])
 
   const handleClear = useCallback(() => {
     updateSetting(isSeries ? 'seriesFilterBy' : 'filterBy', 'all')

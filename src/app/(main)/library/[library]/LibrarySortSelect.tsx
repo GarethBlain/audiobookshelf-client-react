@@ -1,7 +1,9 @@
 'use client'
 
+import { getRatingSortItems } from '@/components/reviews/ratingSortFilterItems'
 import Dropdown, { DropdownItem } from '@/components/ui/Dropdown'
 import { LibrarySettingKey, useLibrary } from '@/contexts/LibraryContext'
+import { useUser } from '@/contexts/UserContext'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { EntityType } from '@/types/api'
 import { useCallback, useEffect, useMemo } from 'react'
@@ -16,6 +18,7 @@ const DEFAULT_SORT = 'media.metadata.title'
 
 export default function LibrarySortSelect({ entityType = 'items', libraryMediaType = 'book' }: LibrarySortSelectProps) {
   const { orderBy, orderDesc, seriesSortBy, seriesSortDesc, authorSortBy, authorSortDesc, filterBy, updateSetting } = useLibrary()
+  const { serverSettings } = useUser()
   const t = useTypeSafeTranslations()
 
   const isPodcast = libraryMediaType === 'podcast'
@@ -77,6 +80,9 @@ export default function LibrarySortSelect({ entityType = 'items', libraryMediaTy
     [currentSortBy, currentSortDesc, isSeries, isAuthors, updateSetting, defaultsToAsc]
   )
 
+  // Rating sort items, the same for every kind of list
+  const ratingItems = useMemo((): DropdownItem[] => (serverSettings?.reviewsEnabled ? getRatingSortItems(t) : []), [serverSettings?.reviewsEnabled, t])
+
   // Podcast sort items (matching Vue podcastItems)
   const podcastItems = useMemo(
     (): DropdownItem[] => [
@@ -87,9 +93,10 @@ export default function LibrarySortSelect({ entityType = 'items', libraryMediaTy
       { text: t('LabelNumberOfEpisodes'), value: 'media.numTracks' },
       { text: t('LabelFileBirthtime'), value: 'birthtimeMs' },
       { text: t('LabelFileModified'), value: 'mtimeMs' },
+      ...ratingItems,
       { text: t('LabelRandomly'), value: 'random' }
     ],
-    [t]
+    [t, ratingItems]
   )
 
   // Book sort items (matching Vue bookItems)
@@ -107,9 +114,10 @@ export default function LibrarySortSelect({ entityType = 'items', libraryMediaTy
       { text: t('LabelLibrarySortByProgress'), value: 'progress' },
       { text: t('LabelLibrarySortByProgressStarted'), value: 'progress.createdAt' },
       { text: t('LabelLibrarySortByProgressFinished'), value: 'progress.finishedAt' },
+      ...ratingItems,
       { text: t('LabelRandomly'), value: 'random' }
     ],
-    [t]
+    [t, ratingItems]
   )
 
   // Series sort items (bookItems + sequence, matching Vue seriesItems)
@@ -124,9 +132,10 @@ export default function LibrarySortSelect({ entityType = 'items', libraryMediaTy
       { text: t('LabelLastBookAdded'), value: 'lastBookAdded' },
       { text: t('LabelLastBookUpdated'), value: 'lastBookUpdated' },
       { text: t('LabelTotalDuration'), value: 'totalDuration' },
+      ...ratingItems,
       { text: t('LabelRandomly'), value: 'random' }
     ],
-    [t]
+    [t, ratingItems]
   )
 
   // Author page sort items
@@ -136,9 +145,10 @@ export default function LibrarySortSelect({ entityType = 'items', libraryMediaTy
       { text: t('LabelAuthorLastFirst'), value: 'lastFirst' },
       { text: t('LabelNumberOfBooks'), value: 'numBooks' },
       { text: t('LabelAddedAt'), value: 'addedAt' },
-      { text: t('LabelUpdatedAt'), value: 'updatedAt' }
+      { text: t('LabelUpdatedAt'), value: 'updatedAt' },
+      ...ratingItems
     ],
-    [t]
+    [t, ratingItems]
   )
 
   // Get the available items based on current context (without sort icons)

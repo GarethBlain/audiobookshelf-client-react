@@ -15,6 +15,7 @@ import SeriesCard from '@/components/widgets/media-card/SeriesCard'
 import SeriesCardSkeleton from '@/components/widgets/media-card/SeriesCardSkeleton'
 import type { SortableBookshelfCardOptions } from '@/components/widgets/media-card/SortableBookshelfCard'
 import { UpdateSettingFn } from '@/contexts/LibraryContext'
+import { useLibrary } from '@/contexts/LibraryContext'
 import { useUser } from '@/contexts/UserContext'
 import { useBookshelfCardSelection } from '@/hooks/useBookshelfCardSelection'
 import { downloadLibraryOpml } from '@/lib/download'
@@ -265,10 +266,11 @@ export const ENTITY_CONFIGS: Record<EntityType, EntityConfig> = {
     getEmptyMessageKey: () => 'MessageNoAuthorsFound',
     SkeletonComponent: () => <AuthorCardSkeleton />,
     CardComponent: ({ entity, width }) => {
+      const { authorSortBy } = useLibrary()
       const author = entity as Author
       return (
         <div style={{ width: `${width}px`, flexShrink: 0 }}>
-          <AuthorCard author={author} />
+          <AuthorCard author={author} orderBy={authorSortBy} />
         </div>
       )
     }

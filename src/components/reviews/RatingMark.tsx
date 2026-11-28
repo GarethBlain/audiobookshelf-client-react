@@ -5,20 +5,16 @@ import { useLibraryRatings } from '@/contexts/LibraryRatingsContext'
 import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
-import { getRatingMark, splitAuthorLine, type RatingMarkKind } from '@/lib/reviewRatings'
+import { getRatingKindOfKey, getRatingMark, RATING_LABEL_KEYS, splitAuthorLine, type RatingMarkKind } from '@/lib/reviewRatings'
 import type { LibraryItem } from '@/types/api'
 import type { LibraryRating } from '@/types/reviews'
 import { Fragment } from 'react'
 import StarRating from './StarRating'
 
-const KIND_LABELS = {
-  private: 'LabelReviewPrivateRating',
-  public: 'LabelReviewPublicRating',
-  average: 'LabelReviewAverageRating'
-} as const satisfies Record<RatingMarkKind, string>
-
 interface RatingMarkProps {
   rating: LibraryRating | undefined
+  /** The kind of rating to show when there is one, for a list sorted by that kind */
+  preferredKind?: RatingMarkKind | null
   /** Heads the pop-up, to say whose rating this is where a line names several authors or a name is cut short */
   heading?: string
   className?: string
@@ -28,10 +24,10 @@ interface RatingMarkProps {
  * The one rating shown for a book, podcast, author or series in a list, with all of its ratings in a pop-up.
  * It goes after the name of what it rates. Renders nothing when there is no rating.
  */
-export default function RatingMark({ rating, heading, className }: RatingMarkProps) {
+export default function RatingMark({ rating, preferredKind, heading, className }: RatingMarkProps) {
   const t = useTypeSafeTranslations()
   const primaryInputCanHover = usePrimaryInputCanHover()
-  const mark = getRatingMark(rating)
+  const mark = getRatingMark(rating, preferredKind)
   if (!rating || !mark) return null
 
   // Always in the order the mark falls back through: private, public, average
@@ -52,20 +48,28 @@ export default function RatingMark({ rating, heading, className }: RatingMarkPro
         <>
           {heading && <span className="block font-semibold">{heading}</span>}
           {lines.map((line) => (
-            <StarRating key={line.kind} kind={line.kind} value={line.value} count={line.count} label={t(KIND_LABELS[line.kind])} className="flex" />
+            <StarRating key={line.kind} kind={line.kind} value={line.value} count={line.count} label={t(RATING_LABEL_KEYS[line.kind])} className="flex" />
           ))}
         </>
       }
     >
-      <StarRating short kind={mark.kind} value={mark.value} label={t(KIND_LABELS[mark.kind])} />
+      <StarRating short kind={mark.kind} value={mark.value} label={t(RATING_LABEL_KEYS[mark.kind])} />
     </TooltipCore>
   )
 }
 
+interface EntityRatingMarkProps {
+  id: string | undefined
+  /** What the list the card is in is sorted by */
+  sortBy?: string
+  heading?: string
+  className?: string
+}
+
 /** The rating mark of a book, podcast, author or series, shown at the end of its name on a card */
-export function EntityRatingMark({ id, heading, className }: { id: string | undefined; heading?: string; className?: string }) {
+export function EntityRatingMark({ id, sortBy, heading, className }: EntityRatingMarkProps) {
   const { ratingsById } = useLibraryRatings()
-  return <RatingMark rating={id ? ratingsById.get(id) : undefined} heading={heading} className={className} />
+  return <RatingMark rating={id ? ratingsById.get(id) : undefined} preferredKind={getRatingKindOfKey(sortBy)} heading={heading} className={className} />
 }
 
 /** A card's author line with each author's rating mark after their name */

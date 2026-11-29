@@ -87,6 +87,8 @@ interface EntityRatingMarkProps {
   id: string | undefined
   /** Set where the card also has `EntityRatingLines`, so the mark leaves out what those lines show */
   hasRatingLines?: boolean
+  /** Set where the list is sorted or filtered by the ratings of something else, such as the books inside a collapsed series */
+  ignoresList?: boolean
   heading?: string
   className?: string
 }
@@ -95,10 +97,10 @@ interface EntityRatingMarkProps {
  * The rating mark of a book, podcast, author or series, shown at the end of its name on a card. In a list sorted or
  * filtered by a kind of rating, the mark shows that kind, unless the card shows it on a line of its own.
  */
-export function EntityRatingMark({ id, hasRatingLines, heading, className }: EntityRatingMarkProps) {
+export function EntityRatingMark({ id, hasRatingLines, ignoresList, heading, className }: EntityRatingMarkProps) {
   const { ratingsById } = useLibraryRatings()
   const listKinds = useListRatingKinds()
-  const kinds = hasRatingLines ? RATING_KINDS.filter((kind) => !listKinds.includes(kind)) : [...listKinds, ...RATING_KINDS]
+  const kinds = ignoresList ? RATING_KINDS : hasRatingLines ? RATING_KINDS.filter((kind) => !listKinds.includes(kind)) : [...listKinds, ...RATING_KINDS]
 
   return <RatingMark rating={id ? ratingsById.get(id) : undefined} kinds={kinds} heading={heading} className={className} />
 }

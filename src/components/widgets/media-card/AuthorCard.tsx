@@ -22,8 +22,6 @@ export interface AuthorCardProps {
   author: Author
   /** Cover configuration */
   sizeMultiplier?: number
-  /** What the list the card is in is sorted by */
-  orderBy?: string
   /** Whether the card is in selection mode */
   isSelectionMode?: boolean
   /** Whether the card is currently selected */
@@ -33,7 +31,7 @@ export interface AuthorCardProps {
 }
 
 function AuthorCard(props: AuthorCardProps) {
-  const { author, sizeMultiplier, orderBy, isSelectionMode = false, selected = false, onSelect } = props
+  const { author, sizeMultiplier, isSelectionMode = false, selected = false, onSelect } = props
 
   const router = useRouter()
   const { user, userCanUpdate } = useUser()
@@ -125,7 +123,7 @@ function AuthorCard(props: AuthorCardProps) {
                 <p className="flex items-center justify-center text-[0.75em] font-semibold text-white">
                   <span className="truncate">{displayName}</span>
                   {/* This band is black on every theme, so the mark keeps the dark theme's colours */}
-                  <EntityRatingMark id={author.id} sortBy={orderBy} heading={author.name} className="theme-dark ms-1 shrink-0" />
+                  <EntityRatingMark id={author.id} heading={author.name} className="theme-dark ms-1 shrink-0" />
                 </p>
                 <p className="text-center text-[0.65em] text-gray-200">
                   {numBooks} {t('LabelBooks')}

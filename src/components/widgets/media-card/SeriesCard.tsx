@@ -1,6 +1,6 @@
 'use client'
 
-import { EntityRatingMark } from '@/components/reviews/RatingMark'
+import { EntityRatingLines, EntityRatingMark } from '@/components/reviews/RatingMark'
 import MediaCardFrame from '@/components/widgets/media-card/MediaCardFrame'
 import MediaCardOverlayContainer from '@/components/widgets/media-card/MediaCardOverlayContainer'
 import MediaCardStandardFooter from '@/components/widgets/media-card/MediaCardStandardFooter'
@@ -267,8 +267,9 @@ function SeriesCard(props: SeriesCardProps) {
           <div cy-id="detailBottomText" className="relative inset-s-0 inset-e-0 z-30 mx-auto rounded-md py-[0.25em] text-center">
             <p cy-id="detailBottomDisplayTitle" className="flex items-center justify-center" style={{ fontSize: `${labelFontSize}em` }}>
               <span className="truncate">{displayTitle}</span>
-              <EntityRatingMark id={series.id} sortBy={orderBy} className="ms-1 shrink-0" />
+              <EntityRatingMark id={series.id} hasRatingLines className="ms-1 shrink-0" />
             </p>
+            <EntityRatingLines id={series.id} className="justify-center" />
             {displaySortLine && (
               <p cy-id="detailBottomSortLine" className="text-foreground-muted truncate" style={{ fontSize: '0.8em' }}>
                 {displaySortLine}

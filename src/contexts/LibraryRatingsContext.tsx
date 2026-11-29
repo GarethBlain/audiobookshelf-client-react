@@ -1,7 +1,9 @@
 'use client'
 
 import { getLibraryRatingsAction } from '@/app/actions/reviewActions'
+import { getListRatingKinds } from '@/components/reviews/ratingSortFilterItems'
 import { useUser } from '@/contexts/UserContext'
+import type { RatingMarkKind } from '@/lib/reviewRatings'
 import type { LibraryRating } from '@/types/reviews'
 import { useParams } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
@@ -102,4 +104,30 @@ export function LibraryRatingsProvider({ children }: { children: React.ReactNode
 
 export function useLibraryRatings() {
   return useContext(LibraryRatingsContext)
+}
+
+const NO_KINDS: RatingMarkKind[] = []
+
+const ListRatingKindsContext = createContext<RatingMarkKind[]>(NO_KINDS)
+
+interface ListRatingKindsProviderProps {
+  /** What the list is sorted by */
+  sortBy?: string
+  /** What the list is filtered by, as kept in the library settings */
+  filterBy?: string
+  children: React.ReactNode
+}
+
+/** Tells the cards of a list which kinds of rating the list is sorted or filtered by, so they can show those ratings */
+export function ListRatingKindsProvider({ sortBy, filterBy, children }: ListRatingKindsProviderProps) {
+  const { ratingsById } = useLibraryRatings()
+  const hasRatings = ratingsById.size > 0
+  const kinds = useMemo(() => (hasRatings ? getListRatingKinds(sortBy, filterBy) : NO_KINDS), [hasRatings, sortBy, filterBy])
+
+  return <ListRatingKindsContext.Provider value={kinds}>{children}</ListRatingKindsContext.Provider>
+}
+
+/** The kinds of rating the surrounding list is sorted or filtered by. Empty outside such a list. */
+export function useListRatingKinds() {
+  return useContext(ListRatingKindsContext)
 }

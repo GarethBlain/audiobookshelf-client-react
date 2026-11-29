@@ -1,6 +1,6 @@
 'use client'
 
-import { EntityRatingMark, RatedAuthorLine } from '@/components/reviews/RatingMark'
+import { EntityRatingLines, EntityRatingMark, RatedAuthorLine } from '@/components/reviews/RatingMark'
 import SkeletonBar from '@/components/ui/SkeletonBar'
 import TruncatingTooltipText from '@/components/ui/TruncatingTooltipText'
 import ExplicitIndicator from '@/components/widgets/ExplicitIndicator'
@@ -61,7 +61,7 @@ export default function MediaCardDetailView({
             <div className="min-w-0 flex-1">
               <TruncatingTooltipText lazy text={displayTitle} position="bottom" />
             </div>
-            {showRatings && <EntityRatingMark id={media.id} sortBy={orderBy} className="ms-1 shrink-0" />}
+            {showRatings && <EntityRatingMark id={media.id} hasRatingLines className="ms-1 shrink-0" />}
             {isExplicit && <ExplicitIndicator className="ms-1 shrink-0" />}
           </div>
         )}
@@ -87,6 +87,7 @@ export default function MediaCardDetailView({
           {showRatings && displayLineTwo ? <RatedAuthorLine text={displayLineTwo} media={media} /> : displayLineTwo || '\u00A0'}
         </p>
       )}
+      {(showRatings || isSkeleton) && <EntityRatingLines id={media.id} isSkeleton={isSkeleton} />}
       {orderBy &&
         (() => {
           const sortLine = formatSortLine(orderBy, {

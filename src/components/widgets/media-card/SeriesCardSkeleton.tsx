@@ -1,5 +1,6 @@
 'use client'
 
+import { EntityRatingLines } from '@/components/reviews/RatingMark'
 import { useCardSize } from '@/contexts/CardSizeContext'
 import { useBookCoverAspectRatio } from '@/contexts/LibraryContext'
 import { BookshelfView } from '@/types/api'
@@ -99,6 +100,7 @@ export default function SeriesCardSkeleton({ bookshelfView, sizeMultiplier, orde
           <p className="mx-auto animate-pulse truncate rounded bg-gray-600" style={{ fontSize: `${labelFontSize}em`, width: '70%' }}>
             &nbsp;
           </p>
+          <EntityRatingLines id={undefined} isSkeleton className="justify-center" />
           {/* Sort line skeleton (only when orderBy is present) */}
           {orderBy && (
             <p className="text-foreground-muted mx-auto animate-pulse truncate rounded bg-gray-700" style={{ fontSize: '0.8em', width: '50%' }}>

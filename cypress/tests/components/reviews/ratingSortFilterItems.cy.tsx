@@ -1,4 +1,4 @@
-import { getRatingFilterItems, getRatingFilterText, getRatingSortItems } from '@/components/reviews/ratingSortFilterItems'
+import { getListRatingKinds, getRatingFilterItems, getRatingFilterText, getRatingSortItems } from '@/components/reviews/ratingSortFilterItems'
 import type { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { filterEncode } from '@/lib/filterUtils'
 
@@ -82,5 +82,21 @@ describe('rating sort and filter menu items', () => {
     expect(getRatingFilterText(`genres.${filterEncode('Fantasy')}`, t)).to.eq(null)
     expect(getRatingFilterText(`privateRating.${filterEncode('9')}`, t)).to.eq(null)
     expect(getRatingFilterText(`privateRating.${filterEncode('4-5')}`, t)).to.eq(null)
+  })
+
+  it('names the kinds of rating a list is sorted or filtered by, private first', () => {
+    expect(getListRatingKinds('averageRating', 'all')).to.deep.eq(['average'])
+    expect(getListRatingKinds('media.metadata.title', `publicRating.${filterEncode('4+')}`)).to.deep.eq(['public'])
+    expect(getListRatingKinds('averageRating', `privateRating.${filterEncode('5')}`)).to.deep.eq(['private', 'average'])
+    expect(getListRatingKinds('publicRating', `publicRating.${filterEncode('2-')}`)).to.deep.eq(['public'])
+  })
+
+  it('names no kind of rating for other sorts and filters, or a filter for what is not rated', () => {
+    expect(getListRatingKinds('media.metadata.title', 'all')).to.deep.eq([])
+    expect(getListRatingKinds(undefined, undefined)).to.deep.eq([])
+    expect(getListRatingKinds('addedAt', `genres.${filterEncode('Fantasy')}`)).to.deep.eq([])
+    expect(getListRatingKinds('addedAt', `privateRating.${filterEncode('none')}`)).to.deep.eq([])
+    expect(getListRatingKinds('addedAt', `publicRating.${filterEncode('finished-none')}`)).to.deep.eq([])
+    expect(getListRatingKinds('addedAt', 'privateRating.%')).to.deep.eq([])
   })
 })

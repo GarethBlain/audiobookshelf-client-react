@@ -28,18 +28,23 @@ export function getRatingKindOfKey(key: string | undefined): RatingMarkKind | nu
   return RATING_KINDS.find((kind) => RATING_KEYS[kind] === key) ?? null
 }
 
-/**
- * The one rating shown for a book, podcast, author or series in a list: the user's private rating, else their public
- * rating, else everyone's average. A list sorted by one kind of rating shows that kind first, so the marks follow the order.
- */
-export function getRatingMark(rating: LibraryRating | undefined, preferredKind?: RatingMarkKind | null): RatingMark | null {
-  if (!rating) return null
-  const values: Record<RatingMarkKind, number | null> = {
+/** The rating of each kind, or null where there is none */
+export function getRatingValues(rating: LibraryRating): Record<RatingMarkKind, number | null> {
+  return {
     private: rating.myPrivateRating,
     public: rating.myPublicRating,
     average: rating.averageRating
   }
-  const kind = [preferredKind, ...RATING_KINDS].find((candidate) => candidate && values[candidate])
+}
+
+/**
+ * The one rating shown for a book, podcast, author or series in a list: the user's private rating, else their public
+ * rating, else everyone's average. `kinds` changes which kinds are tried and in what order.
+ */
+export function getRatingMark(rating: LibraryRating | undefined, kinds: RatingMarkKind[] = RATING_KINDS): RatingMark | null {
+  if (!rating) return null
+  const values = getRatingValues(rating)
+  const kind = kinds.find((candidate) => values[candidate])
   return kind ? { kind, value: values[kind] as number } : null
 }
 

@@ -20,11 +20,14 @@ const AVERAGE_STARS = [['4+', '3+', '2+']]
 const NOT_RATED = 'none'
 const FINISHED_NOT_RATED = 'finished-none'
 
+/** A filter value that names stars: "4" is exactly four, "4+" four and up, "2-" two and under */
+const STARS_VALUE = /^([1-5])([+-]?)$/
+
 function getFilterValueText(value: string, t: Translate): string | null {
   if (value === NOT_RATED) return t('LabelReviewNotRated')
   if (value === FINISHED_NOT_RATED) return t('LabelReviewFinishedNotRated')
 
-  const [, stars, range] = /^([1-5])([+-]?)$/.exec(value) ?? []
+  const [, stars, range] = STARS_VALUE.exec(value) ?? []
   if (!stars) return null
 
   const count = Number(stars)
@@ -85,4 +88,20 @@ export function getRatingFilterText(filterBy: string, t: Translate): string | nu
   } catch {
     return null
   }
+}
+
+/**
+ * The kinds of rating a list is sorted or filtered by, which its cards show on lines of their own.
+ * A filter for what is not rated has no rating to show.
+ */
+export function getListRatingKinds(sortBy: string | undefined, filterBy: string | undefined): RatingMarkKind[] {
+  const sortKind = getRatingKindOfKey(sortBy)
+  const [key, ...rest] = (filterBy ?? '').split('.')
+  let filterKind = getRatingKindOfKey(key)
+  try {
+    if (filterKind && !STARS_VALUE.test(filterDecode(rest.join('.')))) filterKind = null
+  } catch {
+    filterKind = null
+  }
+  return RATING_KINDS.filter((kind) => kind === sortKind || kind === filterKind)
 }

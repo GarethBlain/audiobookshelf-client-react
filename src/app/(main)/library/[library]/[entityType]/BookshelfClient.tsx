@@ -5,6 +5,7 @@ import MoreInfoIcon from '@/components/ui/MoreInfoIcon'
 import PageMessage from '@/components/ui/PageMessage'
 import { useCardSize } from '@/contexts/CardSizeContext'
 import { useLibrary } from '@/contexts/LibraryContext'
+import { ListRatingKindsProvider } from '@/contexts/LibraryRatingsContext'
 import { useUser } from '@/contexts/UserContext'
 import { useBookshelfData } from '@/hooks/useBookshelfData'
 import { useBookshelfQuery } from '@/hooks/useBookshelfQuery'
@@ -31,8 +32,20 @@ interface BookshelfClientProps {
 export default function BookshelfClient({ entityType, queryOverride, registerToolbar = true }: BookshelfClientProps) {
   const t = useTypeSafeTranslations()
   const pathname = usePathname()
-  const { library, setItemCount, orderBy, collapseSeries, showSubtitles, seriesSortBy, authorSortBy, updateSetting, filterBy, bookshelfView, setNumIssues } =
-    useLibrary()
+  const {
+    library,
+    setItemCount,
+    orderBy,
+    collapseSeries,
+    showSubtitles,
+    seriesSortBy,
+    seriesFilterBy,
+    authorSortBy,
+    updateSetting,
+    filterBy,
+    bookshelfView,
+    setNumIssues
+  } = useLibrary()
   const { user } = useUser()
   const onIssuesPage = isLibraryIssuesPage(pathname)
 
@@ -303,7 +316,7 @@ export default function BookshelfClient({ entityType, queryOverride, registerToo
     )
   }
 
-  return (
+  const shelf = (
     <div
       ref={containerRef}
       className={isAlternativeBookshelfView ? 'bleed-mx safe-px relative h-full overflow-y-auto py-8' : 'bleed-mx safe-px relative h-full overflow-y-auto'}
@@ -419,5 +432,14 @@ export default function BookshelfClient({ entityType, queryOverride, registerToo
         </div>
       )}
     </div>
+  )
+
+  // Cards show the rating their list is sorted or filtered by. A list with its own query is not sorted or filtered by these settings.
+  const listSortBy = entityType === 'series' ? seriesSortBy : entityType === 'authors' ? authorSortBy : orderBy
+  const listFilterBy = entityType === 'series' ? seriesFilterBy : entityType === 'items' ? filterBy : undefined
+  return (
+    <ListRatingKindsProvider sortBy={usesExternalQuery ? undefined : listSortBy} filterBy={usesExternalQuery ? undefined : listFilterBy}>
+      {shelf}
+    </ListRatingKindsProvider>
   )
 }

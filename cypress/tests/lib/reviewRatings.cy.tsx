@@ -29,18 +29,18 @@ describe('getRatingMark', () => {
     expect(getRatingMark(undefined)).to.eq(null)
   })
 
-  it('shows the preferred kind of rating first when there is one', () => {
+  it('tries the given kinds of rating in the given order', () => {
     const rating = makeRating({ myPrivateRating: 5, myPublicRating: 4, averageRating: 3.2, ratingCount: 6 })
 
-    expect(getRatingMark(rating, 'average')).to.deep.eq({ kind: 'average', value: 3.2 })
-    expect(getRatingMark(rating, 'public')).to.deep.eq({ kind: 'public', value: 4 })
+    expect(getRatingMark(rating, ['average', 'private', 'public'])).to.deep.eq({ kind: 'average', value: 3.2 })
+    expect(getRatingMark(makeRating({ myPrivateRating: 5 }), ['average', 'private', 'public'])).to.deep.eq({ kind: 'private', value: 5 })
   })
 
-  it('falls back as usual when the preferred kind of rating is missing', () => {
-    const rating = makeRating({ myPrivateRating: 5 })
+  it('leaves out the kinds of rating that are not given', () => {
+    const rating = makeRating({ myPublicRating: 4, averageRating: 3.2, ratingCount: 6 })
 
-    expect(getRatingMark(rating, 'average')).to.deep.eq({ kind: 'private', value: 5 })
-    expect(getRatingMark(rating, null)).to.deep.eq({ kind: 'private', value: 5 })
+    expect(getRatingMark(rating, ['private', 'average'])).to.deep.eq({ kind: 'average', value: 3.2 })
+    expect(getRatingMark(rating, ['private'])).to.eq(null)
   })
 })
 

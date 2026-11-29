@@ -48,10 +48,13 @@ export interface LibraryRating {
 /** The ratings of one thing, whichever request they came from */
 export type EntityRatings = Omit<LibraryRating, 'id'>
 
+/** Ratings of an author, with the two ways lists write the author's name */
+export type AuthorRating = LibraryRating & { name: string; lastFirst: string | null }
+
 export interface LibraryRatingsResponse {
   /** Books or podcasts, by the type of library */
   items: LibraryRating[]
-  authors: (LibraryRating & { name: string })[]
+  authors: AuthorRating[]
   series: LibraryRating[]
 }
 

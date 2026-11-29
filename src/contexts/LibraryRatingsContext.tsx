@@ -4,7 +4,7 @@ import { getLibraryRatingsAction } from '@/app/actions/reviewActions'
 import { getListRatingKinds } from '@/components/reviews/ratingSortFilterItems'
 import { useUser } from '@/contexts/UserContext'
 import type { RatingMarkKind } from '@/lib/reviewRatings'
-import type { LibraryRating } from '@/types/reviews'
+import type { AuthorRating, LibraryRating } from '@/types/reviews'
 import { useParams } from 'next/navigation'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
@@ -18,18 +18,19 @@ interface LibraryRatingsContextType {
   /** Ratings of the current library's books or podcasts, authors and series, by their id */
   ratingsById: Map<string, LibraryRating>
   /** Ratings of the current library's authors by name, for lists that only name a book's authors */
-  authorRatingsByName: Map<string, LibraryRating>
+  authorRatingsByName: Map<string, AuthorRating>
   /** Call after a review changes */
   reload: () => void
 }
 
 const NO_RATINGS = new Map<string, LibraryRating>()
+const NO_AUTHOR_RATINGS = new Map<string, AuthorRating>()
 
 const LibraryRatingsContext = createContext<LibraryRatingsContextType>({
   showRatings: false,
   setShowRatings: () => {},
   ratingsById: NO_RATINGS,
-  authorRatingsByName: NO_RATINGS,
+  authorRatingsByName: NO_AUTHOR_RATINGS,
   reload: () => {}
 })
 
@@ -41,7 +42,7 @@ export function LibraryRatingsProvider({ children }: { children: React.ReactNode
   const { serverSettings } = useUser()
   const { library: libraryId } = useParams<{ library?: string }>()
   const [showRatings, setShowRatingsState] = useState(true)
-  const [ratings, setRatings] = useState({ ratingsById: NO_RATINGS, authorRatingsByName: NO_RATINGS })
+  const [ratings, setRatings] = useState({ ratingsById: NO_RATINGS, authorRatingsByName: NO_AUTHOR_RATINGS })
   const [reloadCount, setReloadCount] = useState(0)
 
   useEffect(() => {
@@ -93,7 +94,7 @@ export function LibraryRatingsProvider({ children }: { children: React.ReactNode
       showRatings,
       setShowRatings,
       ratingsById: enabled ? ratings.ratingsById : NO_RATINGS,
-      authorRatingsByName: enabled ? ratings.authorRatingsByName : NO_RATINGS,
+      authorRatingsByName: enabled ? ratings.authorRatingsByName : NO_AUTHOR_RATINGS,
       reload
     }),
     [showRatings, setShowRatings, enabled, ratings, reload]

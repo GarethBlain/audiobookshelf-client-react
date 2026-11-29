@@ -48,42 +48,27 @@ export function getRatingMark(rating: EntityRatings | undefined): RatingMark | n
   return kind ? { kind, value: values[kind] as number } : null
 }
 
-/** The authors named on a card's author line, which the server joins with a comma and a space */
-export function splitAuthorLine(authorLine: string): string[] {
-  return authorLine.split(', ')
-}
-
-/** The words of a name in a fixed order, so a name and its "Last, First" form compare as equal */
-function getSortedWords(name: string): string {
-  return name
-    .split(/[\s,]+/)
-    .filter(Boolean)
-    .sort()
-    .join(' ')
-}
+/** A name can hold this many parts with a comma between them, as "Last, First" does */
+const MAX_NAME_PARTS = 4
 
 /**
- * The authors on a card's author line when it shows them as "Last, First" names. The comma inside a name looks the
- * same as the comma between two authors, so the line is cut by matching it against the same authors' usual names,
- * which come in the same order: each author takes parts of the line until they hold the words of that author's name.
- * Returns null when the line and the names do not match up, so that no author is given another author's rating.
+ * Cuts a card's author line into pieces and finds the authors in it that have a rating. `ratedAuthors` is keyed by
+ * an author's name as the line writes it. Authors are separated by a comma and a space, and so are the parts of
+ * some names ("Last, First"), so each position takes the longest run of parts that is a rated author. Anything
+ * else stays a piece of plain text, and joining the pieces with a comma and a space gives the line back.
  */
-export function splitLastFirstAuthorLine(lastFirstLine: string, names: string[]): string[] | null {
-  const parts = lastFirstLine.split(', ')
-  const authors: string[] = []
-  let nextPart = 0
+export function findRatedAuthors<T>(authorLine: string, ratedAuthors: Map<string, T>): { text: string; author?: T }[] {
+  const parts = authorLine.split(', ')
+  const pieces: { text: string; author?: T }[] = []
 
-  for (const name of names) {
-    const words = getSortedWords(name)
-    let author = ''
-    while (getSortedWords(author) !== words) {
-      // Out of parts, or already as long as the name without being it
-      if (nextPart >= parts.length || getSortedWords(author).length >= words.length) return null
-      author = author ? `${author}, ${parts[nextPart]}` : parts[nextPart]
-      nextPart++
-    }
-    authors.push(author)
+  for (let index = 0; index < parts.length;) {
+    let length = Math.min(MAX_NAME_PARTS, parts.length - index)
+    while (length > 1 && !ratedAuthors.has(parts.slice(index, index + length).join(', '))) length--
+
+    const text = parts.slice(index, index + length).join(', ')
+    pieces.push({ text, author: ratedAuthors.get(text) })
+    index += length
   }
 
-  return nextPart === parts.length ? authors : null
+  return pieces
 }

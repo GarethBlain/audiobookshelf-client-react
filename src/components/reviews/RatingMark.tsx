@@ -6,7 +6,7 @@ import { useLibraryRatings, useListRatingKinds } from '@/contexts/LibraryRatings
 import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
-import { getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS, splitAuthorLine, splitLastFirstAuthorLine } from '@/lib/reviewRatings'
+import { findRatedAuthors, getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS } from '@/lib/reviewRatings'
 import type { LibraryItem } from '@/types/api'
 import type { EntityRatings, RelatedReviewSummary } from '@/types/reviews'
 import { Fragment } from 'react'
@@ -152,21 +152,23 @@ export function EntityRatingLines({ id, isSkeleton, className }: EntityRatingLin
 
 /** A card's author line with each author's rating mark after their name */
 export function RatedAuthorLine({ text, media }: { text: string; media: LibraryItem['media'] }) {
-  const { authorRatingsByName: authorRatings } = useLibraryRatings()
+  const { authorRatingsByName } = useLibraryRatings()
   const authorLine = 'authorName' in media.metadata ? media.metadata.authorName : null
+  if (!authorRatingsByName.size || !authorLine) return text
 
-  if (!authorRatings.size || !authorLine) return text
+  // The line shows the same authors as "Last, First" names while sorting by them, or something else, such as a year.
+  // Only the authors of this book are looked for, so a name is not taken for another author who is not on it.
+  let pieces = findRatedAuthors(authorLine, authorRatingsByName)
+  if (text !== authorLine) {
+    const authorsOfBook = pieces.flatMap((piece) => (piece.author?.lastFirst ? [piece.author] : []))
+    pieces = findRatedAuthors(text, new Map(authorsOfBook.map((author) => [author.lastFirst as string, author])))
+  }
 
-  // The line shows the same authors as "Last, First" names while sorting by them, or something else, such as a year
-  const names = splitAuthorLine(authorLine)
-  const shownNames = text === authorLine ? names : splitLastFirstAuthorLine(text, names)
-  if (!shownNames) return text
-
-  return shownNames.map((shownName, index) => (
+  return pieces.map((piece, index) => (
     <Fragment key={index}>
       {index > 0 && ', '}
-      {shownName}
-      <RatingMark rating={authorRatings.get(names[index])} heading={names[index]} className="ms-[0.25em]" />
+      {piece.text}
+      <RatingMark rating={piece.author} heading={piece.author?.name} className="ms-[0.25em]" />
     </Fragment>
   ))
 }

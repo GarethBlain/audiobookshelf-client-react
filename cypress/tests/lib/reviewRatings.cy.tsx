@@ -1,4 +1,4 @@
-import { getRatingKindOfKey, getRatingMark, splitAuthorLine, splitLastFirstAuthorLine } from '@/lib/reviewRatings'
+import { findRatedAuthors, getRatingKindOfKey, getRatingMark } from '@/lib/reviewRatings'
 import type { LibraryRating } from '@/types/reviews'
 
 function makeRating(overrides: Partial<LibraryRating> = {}): LibraryRating {
@@ -43,35 +43,39 @@ describe('getRatingKindOfKey', () => {
   })
 })
 
-describe('splitAuthorLine', () => {
-  it('returns each author in order', () => {
-    expect(splitAuthorLine('Kit Fourth, Jo Explicit, Ivo Writer')).to.deep.eq(['Kit Fourth', 'Jo Explicit', 'Ivo Writer'])
-  })
+describe('findRatedAuthors', () => {
+  const texts = (pieces: { text: string; author?: string }[]) => pieces.map((piece) => (piece.author ? `${piece.text}=${piece.author}` : piece.text))
 
-  it('returns a single author as is', () => {
-    expect(splitAuthorLine('Ann Writer')).to.deep.eq(['Ann Writer'])
-  })
-})
-
-describe('splitLastFirstAuthorLine', () => {
-  it('returns each author in order', () => {
-    expect(splitLastFirstAuthorLine('Fourth, Kit, Explicit, Jo, Writer, Ivo', ['Kit Fourth', 'Jo Explicit', 'Ivo Writer'])).to.deep.eq([
-      'Fourth, Kit',
-      'Explicit, Jo',
-      'Writer, Ivo'
+  it('finds the rated authors and keeps the others as text', () => {
+    const rated = new Map([
+      ['Kit Fourth', 'kit'],
+      ['Ivo Writer', 'ivo']
     ])
-    expect(splitLastFirstAuthorLine('Writer, Ann', ['Ann Writer'])).to.deep.eq(['Writer, Ann'])
+
+    expect(texts(findRatedAuthors('Kit Fourth, Jo Explicit, Ivo Writer', rated))).to.deep.eq(['Kit Fourth=kit', 'Jo Explicit', 'Ivo Writer=ivo'])
+    expect(texts(findRatedAuthors('Ann Writer', rated))).to.deep.eq(['Ann Writer'])
   })
 
-  it('keeps an author with one name or with several whole', () => {
-    expect(splitLastFirstAuthorLine('Plato, Writer, Ann', ['Plato', 'Ann Writer'])).to.deep.eq(['Plato', 'Writer, Ann'])
-    expect(splitLastFirstAuthorLine('Le Guin, Ursula K., Plato', ['Ursula K. Le Guin', 'Plato'])).to.deep.eq(['Le Guin, Ursula K.', 'Plato'])
+  it('finds an author whose name has a comma in it', () => {
+    const rated = new Map([
+      ['Fourth, Kit', 'kit'],
+      ['Plato', 'plato'],
+      ['Author 01 (mine: nothing, others: nobody)', 'one']
+    ])
+
+    expect(texts(findRatedAuthors('Fourth, Kit, Explicit, Jo, Plato', rated))).to.deep.eq(['Fourth, Kit=kit', 'Explicit', 'Jo', 'Plato=plato'])
+    expect(texts(findRatedAuthors('Author 08, Author 01 (mine: nothing, others: nobody)', rated))).to.deep.eq([
+      'Author 08',
+      'Author 01 (mine: nothing, others: nobody)=one'
+    ])
   })
 
-  it('returns null when the line is not those authors', () => {
-    expect(splitLastFirstAuthorLine('1997', ['Ann Writer'])).to.eq(null)
-    expect(splitLastFirstAuthorLine('Writer, Ann, Fourth, Kit', ['Ann Writer'])).to.eq(null)
-    expect(splitLastFirstAuthorLine('Writer, Ann', ['Ann Writer', 'Kit Fourth'])).to.eq(null)
-    expect(splitLastFirstAuthorLine('Writer, Anne', ['Ann Writer'])).to.eq(null)
+  it('gives the line back when its pieces are joined', () => {
+    const line = '08, Author, 01, Author'
+    const pieces = findRatedAuthors(line, new Map([['08, Author', 'eight']]))
+
+    expect(texts(pieces)).to.deep.eq(['08, Author=eight', '01', 'Author'])
+    expect(pieces.map((piece) => piece.text).join(', ')).to.eq(line)
+    expect(texts(findRatedAuthors('1997', new Map([['08, Author', 'eight']])))).to.deep.eq(['1997'])
   })
 })

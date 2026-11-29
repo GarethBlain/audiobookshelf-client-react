@@ -64,8 +64,8 @@ export default function MediaCardDetailView({
             <div className="min-w-0 flex-1">
               <TruncatingTooltipText lazy text={displayTitle} position="bottom" />
             </div>
-            {showRatings && <EntityRatingMark id={media.id} hasRatingLines className="ms-1 shrink-0" />}
-            {seriesRatingId && <EntityRatingMark id={seriesRatingId} ignoresList className="ms-1 shrink-0" />}
+            {showRatings && <EntityRatingMark id={media.id} className="ms-1 shrink-0" />}
+            {seriesRatingId && <EntityRatingMark id={seriesRatingId} className="ms-1 shrink-0" />}
             {isExplicit && <ExplicitIndicator className="ms-1 shrink-0" />}
           </div>
         )}

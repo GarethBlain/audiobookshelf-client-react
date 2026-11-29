@@ -2,7 +2,8 @@
 
 import { clearPodcastDownloadQueueAction } from '@/app/actions/mediaActions'
 import LibraryItemMetadataEditModal, { type MetadataEditSection } from '@/components/modals/LibraryItemMetadataEditModal'
-import ReviewsSection from '@/components/reviews/ReviewsSection'
+import { RelatedRatingMark } from '@/components/reviews/RatingMark'
+import ReviewsSection, { type ReviewsSectionHandle } from '@/components/reviews/ReviewsSection'
 import ReviewSummary from '@/components/reviews/ReviewSummary'
 import AudioTracksTable from '@/components/widgets/AudioTracksTable'
 import AuthorLinks from '@/components/widgets/AuthorLinks'
@@ -26,7 +27,7 @@ import { mergeLibraryItemUpdate } from '@/lib/libraryItemUpdatedUtils'
 import { computeProgress } from '@/lib/mediaProgress'
 import { BookLibraryItem, BookMetadata, PodcastEpisode, PodcastLibraryItem, PodcastMetadata } from '@/types/api'
 import Link from 'next/link'
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import LibraryItemActionButtons from './LibraryItemActionButtons'
 import LibraryItemCover from './LibraryItemCover'
 import LibraryItemDetails from './LibraryItemDetails'
@@ -73,7 +74,7 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
   const isBookWithAudio = libraryItem.mediaType === 'book' && ((libraryItem as BookLibraryItem).media.tracks?.length ?? 0) > 0
   const metadata = libraryItem.media.metadata as BookMetadata | PodcastMetadata
   const { reviews, reload: reloadReviews } = useEntityReviews(libraryItem.mediaType, libraryItem.media.id)
-  const [reviewsExpanded, setReviewsExpanded] = useState(false)
+  const reviewsSectionRef = useRef<ReviewsSectionHandle>(null)
   const podcastAuthor = 'author' in metadata ? metadata.author : undefined
   const subtitle = 'subtitle' in metadata ? metadata.subtitle : undefined
   const bookAuthors = 'authors' in metadata ? metadata.authors || [] : []
@@ -164,6 +165,14 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
               <div className="flex flex-col gap-1">
                 <h1 className="text-2xl font-semibold md:text-3xl">{libraryItem.media.metadata.title}</h1>
                 {subtitle && <h2 className="text-foreground-muted text-xl font-medium md:text-2xl">{subtitle}</h2>}
+                {reviews && (
+                  <ReviewSummary
+                    data={reviews}
+                    libraryId={library.id}
+                    onEditReview={() => reviewsSectionRef.current?.editReview()}
+                    onShowReviews={() => reviewsSectionRef.current?.showReviews()}
+                  />
+                )}
                 {podcastAuthor && <h2 className="text-foreground text-lg font-medium md:text-xl">{t('LabelByAuthor', { 0: podcastAuthor })}</h2>}
                 {bookSeries.length > 0 && (
                   <div>
@@ -173,6 +182,7 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                           <Link href={`/library/${library.id}/series/${series.id}`} className="text-foreground-muted link-underline text-lg">
                             {series.name}
                             {series.sequence && <span className="text-foreground-muted text-lg"> #{series.sequence}</span>}
+                            <RelatedRatingMark related={reviews?.related} id={series.id} className="ms-[0.35em]" />
                           </Link>
                           {index < bookSeries.length - 1 && <span className="text-foreground-muted text-lg">, </span>}
                         </Fragment>
@@ -185,7 +195,11 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                   <div>
                     <span className="text-foreground text-lg">{t('LabelByAuthor', { 0: '' })}</span>
                     <span className="text-foreground text-lg md:text-xl">
-                      <AuthorLinks libraryId={library.id} authors={bookAuthors} />
+                      <AuthorLinks
+                        libraryId={library.id}
+                        authors={bookAuthors}
+                        renderAfterName={(author) => <RelatedRatingMark related={reviews?.related} id={author.id} className="ms-[0.35em]" />}
+                      />
                     </span>
                   </div>
                 )}
@@ -243,17 +257,6 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                 onSelectBookmark={handleSelectBookmark}
               />
 
-              {reviews && (
-                <ReviewSummary
-                  className="mt-6"
-                  data={reviews}
-                  entityName={metadata.title ?? ''}
-                  libraryId={library.id}
-                  onChanged={reloadReviews}
-                  onShowReviews={() => setReviewsExpanded(true)}
-                />
-              )}
-
               {description && <ExpandableHtml html={description} lineClamp={4} className="mt-6" />}
 
               <div className="mt-6 flex flex-col gap-4">
@@ -270,7 +273,7 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                   <AudioTracksTable libraryItem={libraryItem as BookLibraryItem} />
                 )}
 
-                {reviews && <ReviewsSection data={reviews} expanded={reviewsExpanded} onExpandedChange={setReviewsExpanded} onChanged={reloadReviews} />}
+                {reviews && <ReviewsSection ref={reviewsSectionRef} data={reviews} entityName={metadata.title ?? ''} onChanged={reloadReviews} />}
 
                 {/* podcast episodes table */}
                 {isPodcast && (

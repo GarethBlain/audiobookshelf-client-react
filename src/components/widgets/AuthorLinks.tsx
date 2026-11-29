@@ -10,9 +10,11 @@ interface AuthorLinksProps {
   onNavigate?: () => void
   tabIndex?: number
   prefetch?: boolean
+  /** Rendered inside each author's link, after the name */
+  renderAfterName?: (author: { id: string; name: string }) => React.ReactNode
 }
 
-export default function AuthorLinks({ libraryId, authors, onNavigate, tabIndex, prefetch }: AuthorLinksProps) {
+export default function AuthorLinks({ libraryId, authors, onNavigate, tabIndex, prefetch, renderAfterName }: AuthorLinksProps) {
   const locale = useLocale()
   const segments = useMemo(() => {
     const parts = new Intl.ListFormat(locale, { type: 'unit' }).formatToParts(authors.map((author) => author.name))
@@ -54,6 +56,7 @@ export default function AuthorLinks({ libraryId, authors, onNavigate, tabIndex, 
         prefetch={prefetch}
       >
         {segment.author.name}
+        {renderAfterName?.(segment.author)}
       </Link>
     )
   })

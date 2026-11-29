@@ -44,14 +44,36 @@ describe('<StarRating />', () => {
       cy.mount(<StarRating kind="average" value={4.3} count={12} label="Average rating" />)
       cy.get('[cy-id="averageBubble"]').should('have.text', '12').and('have.attr', 'aria-label', '12 ratings')
       cy.get('[cy-id="averageBubble"]').next().should('have.attr', 'aria-label', 'Average rating: 4.3 out of 5 stars')
-      cy.get('[cy-id="tooltip-reference"]').should('not.exist')
     })
 
-    it('says what the count is in a pop-up when asked to', () => {
-      cy.mount(<StarRating kind="average" value={4.3} count={12} explainCount label="Average rating" />)
+    it('says in a pop-up whose rating it is', () => {
+      const hoverShows = (text: string) => {
+        // Start away from the stars, which are in the top left corner, so the pointer enters them each time
+        cy.get('body').realHover({ position: 'bottomRight' })
+        cy.get('[cy-id="tooltip-reference"]').realHover()
+        cy.get('[cy-id="tooltip-floating"]').should('be.visible').and('have.text', text)
+      }
+
+      cy.mount(<StarRating kind="average" value={4.3} count={12} label="Average rating" />)
       cy.get('[cy-id="averageBubble"]').should('not.have.attr', 'title')
-      cy.get('[cy-id="averageBubble"]').realHover()
-      cy.get('[cy-id="tooltip-floating"]').should('be.visible').and('have.text', '12 ratings')
+      hoverShows('Average of 12 ratings from other users')
+
+      cy.mount(<StarRating kind="private" value={4} label="Private rating" />)
+      hoverShows('Your private rating')
+
+      cy.mount(<StarRating kind="public" value={4} label="Public rating" />)
+      hoverShows('Your public rating')
+    })
+
+    it('has no pop-up for one person rating, for no rating or inside another pop-up', () => {
+      cy.mount(<StarRating kind="average" value={4} label="Average rating" />)
+      cy.get('[cy-id="tooltip-reference"]').should('not.exist')
+
+      cy.mount(<StarRating kind="public" value={null} label="Public rating" />)
+      cy.get('[cy-id="tooltip-reference"]').should('not.exist')
+
+      cy.mount(<StarRating inPopup kind="private" value={4} label="Private rating" />)
+      cy.get('[cy-id="tooltip-reference"]').should('not.exist')
     })
   })
 

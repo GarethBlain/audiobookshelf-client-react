@@ -6,14 +6,14 @@ import { useLibraryRatings, useListRatingKinds } from '@/contexts/LibraryRatings
 import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
-import { getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS, splitAuthorLine, type RatingMarkKind } from '@/lib/reviewRatings'
+import { getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS, splitAuthorLine } from '@/lib/reviewRatings'
 import type { LibraryItem } from '@/types/api'
-import type { LibraryRating } from '@/types/reviews'
+import type { EntityRatings, RelatedReviewSummary } from '@/types/reviews'
 import { Fragment } from 'react'
 import StarRating from './StarRating'
 
 interface RatingTooltipProps {
-  rating: LibraryRating
+  rating: EntityRatings
   /** Heads the pop-up, to say whose rating this is where a line names several authors or a name is cut short */
   heading?: string
   className?: string
@@ -42,6 +42,7 @@ function RatingTooltip({ rating, heading, className, children }: RatingTooltipPr
             if (!value) return null
             return (
               <StarRating
+                inPopup
                 key={kind}
                 kind={kind}
                 value={value}
@@ -60,20 +61,19 @@ function RatingTooltip({ rating, heading, className, children }: RatingTooltipPr
 }
 
 interface RatingMarkProps {
-  rating: LibraryRating | undefined
-  /** The kinds of rating to try, in order. The first one there is a rating for is shown. */
-  kinds?: RatingMarkKind[]
+  rating: EntityRatings | undefined
   heading?: string
   className?: string
 }
 
 /**
- * The one rating shown for a book, podcast, author or series in a list, with all of its ratings in a pop-up.
- * It goes after the name of what it rates. Renders nothing when there is no rating.
+ * The one rating shown after the name of a book, podcast, author or series: the user's private rating, else their
+ * public rating, else the average of the other users. All of its ratings are in a pop-up. It shows the same rating
+ * and the same pop-up wherever it is used. Renders nothing when there is no rating.
  */
-export default function RatingMark({ rating, kinds, heading, className }: RatingMarkProps) {
+export default function RatingMark({ rating, heading, className }: RatingMarkProps) {
   const t = useTypeSafeTranslations()
-  const mark = getRatingMark(rating, kinds)
+  const mark = getRatingMark(rating)
   if (!rating || !mark) return null
 
   return (
@@ -83,26 +83,30 @@ export default function RatingMark({ rating, kinds, heading, className }: Rating
   )
 }
 
+interface RelatedRatingMarkProps {
+  /** The ratings of the authors and series related to what the page shows, as loaded with its reviews */
+  related: RelatedReviewSummary[] | undefined
+  /** Id of the author or series */
+  id: string
+  className?: string
+}
+
+/** The rating mark of an author or series, shown at the end of its name on the page of one of its books */
+export function RelatedRatingMark({ related, id, className }: RelatedRatingMarkProps) {
+  return <RatingMark rating={related?.find((entry) => entry.entityId === id)} className={className} />
+}
+
 interface EntityRatingMarkProps {
   id: string | undefined
-  /** Set where the card also has `EntityRatingLines`, so the mark leaves out what those lines show */
-  hasRatingLines?: boolean
-  /** Set where the list is sorted or filtered by the ratings of something else, such as the books inside a collapsed series */
-  ignoresList?: boolean
   heading?: string
   className?: string
 }
 
-/**
- * The rating mark of a book, podcast, author or series, shown at the end of its name on a card. In a list sorted or
- * filtered by a kind of rating, the mark shows that kind, unless the card shows it on a line of its own.
- */
-export function EntityRatingMark({ id, hasRatingLines, ignoresList, heading, className }: EntityRatingMarkProps) {
+/** The rating mark of a book, podcast, author or series, shown at the end of its name on a card */
+export function EntityRatingMark({ id, heading, className }: EntityRatingMarkProps) {
   const { ratingsById } = useLibraryRatings()
-  const listKinds = useListRatingKinds()
-  const kinds = ignoresList ? RATING_KINDS : hasRatingLines ? RATING_KINDS.filter((kind) => !listKinds.includes(kind)) : [...listKinds, ...RATING_KINDS]
 
-  return <RatingMark rating={id ? ratingsById.get(id) : undefined} kinds={kinds} heading={heading} className={className} />
+  return <RatingMark rating={id ? ratingsById.get(id) : undefined} heading={heading} className={className} />
 }
 
 interface EntityRatingLinesProps {
@@ -113,7 +117,7 @@ interface EntityRatingLinesProps {
 }
 
 /**
- * The ratings a list is sorted or filtered by, each on a line of its own under the name on a card.
+ * The ratings a list is sorted or filtered by, each as a row of stars on a line of its own under the name on a card.
  * Renders nothing outside such a list.
  */
 export function EntityRatingLines({ id, isSkeleton, className }: EntityRatingLinesProps) {
@@ -140,9 +144,7 @@ export function EntityRatingLines({ id, isSkeleton, className }: EntityRatingLin
     if (!rating || !values?.[kind]) return null
     return (
       <p key={kind} cy-id="ratingLine" className={lineClassName} style={{ fontSize: '0.8em' }}>
-        <RatingTooltip rating={rating} className="inline-flex">
-          <StarRating kind={kind} value={values[kind]} count={kind === 'average' ? rating.ratingCount : undefined} label={label} />
-        </RatingTooltip>
+        <StarRating kind={kind} value={values[kind]} count={kind === 'average' ? rating.ratingCount : undefined} label={label} />
       </p>
     )
   })

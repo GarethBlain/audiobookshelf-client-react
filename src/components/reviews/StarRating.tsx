@@ -20,15 +20,14 @@ const KIND_STYLES: Record<RatingMarkKind, { icon: string | null; colorClass: str
 }
 
 /**
- * The speech bubble that stands for everyone's ratings. It holds how many ratings there are, or a star where a count
+ * The speech bubble that stands for the other users' ratings. It holds how many ratings there are, or a star where a count
  * next to the rating's number would be misread. What is inside takes the page colour, like the empty part of a star.
  */
-function AverageBubble({ count, explainCount, className }: { count?: number; explainCount?: boolean; className?: string }) {
+function AverageBubble({ count, className }: { count?: number; className?: string }) {
   const t = useTypeSafeTranslations()
-  const primaryInputCanHover = usePrimaryInputCanHover()
   const countLabel = count === undefined ? undefined : t('LabelReviewRatingCount', { count })
 
-  const bubble = (
+  return (
     <span
       cy-id="averageBubble"
       role={countLabel ? 'img' : undefined}
@@ -43,13 +42,6 @@ function AverageBubble({ count, explainCount, className }: { count?: number; exp
     >
       {count === undefined ? <span className="material-symbols fill text-[0.78em]">star</span> : <span className="text-[0.625em]">{count}</span>}
     </span>
-  )
-
-  if (!explainCount || !countLabel) return bubble
-  return (
-    <TooltipCore lazy inline position="bottom" openOnClick={!primaryInputCanHover} text={countLabel} className="shrink-0">
-      {bubble}
-    </TooltipCore>
   )
 }
 
@@ -101,8 +93,8 @@ interface StarRatingProps {
   hideIcon?: boolean
   /** How many ratings an average is made of, shown in a bubble in front of the stars */
   count?: number
-  /** Gives the count a pop-up that says what the number is. Leave out where the stars are already inside a pop-up. */
-  explainCount?: boolean
+  /** Set where the stars are inside a pop-up. Everywhere else a row of stars has a pop-up that says in words whose rating it is. */
+  inPopup?: boolean
   className?: string
   disabled?: boolean
 }
@@ -111,8 +103,9 @@ interface StarRatingProps {
  * Every rating in the app is drawn by this component: five stars, the short icon-and-number form used in lists,
  * or clickable stars for setting a rating.
  */
-export default function StarRating({ value, kind, label, onChange, short, hideIcon, count, explainCount, className, disabled }: StarRatingProps) {
+export default function StarRating({ value, kind, label, onChange, short, hideIcon, count, inPopup, className, disabled }: StarRatingProps) {
   const t = useTypeSafeTranslations()
+  const primaryInputCanHover = usePrimaryInputCanHover()
   const [hoverValue, setHoverValue] = useState<number | null>(null)
   const { icon, colorClass } = KIND_STYLES[kind]
   const ariaLabel = value ? `${label}: ${t('LabelReviewStarsOutOfFive', { 0: value })}` : `${label}: ${t('LabelReviewNotRated')}`
@@ -135,14 +128,29 @@ export default function StarRating({ value, kind, label, onChange, short, hideIc
   })
 
   if (!onChange) {
-    return (
+    const rating = (
       <span className={mergeClasses('inline-flex items-center gap-[0.25em]', className)}>
         {icon && !hideIcon && <RatingKindIcon kind={kind} className="text-[1.2em]" />}
-        {count !== undefined && !hideIcon && <AverageBubble count={count} explainCount={explainCount} className="text-[1.2em]" />}
+        {count !== undefined && !hideIcon && <AverageBubble count={count} className="text-[1.2em]" />}
         <span role="img" aria-label={ariaLabel} className="inline-flex items-center px-[0.1em]">
           {stars}
         </span>
       </span>
+    )
+
+    const description =
+      kind === 'private'
+        ? t('LabelReviewYourPrivateRating')
+        : kind === 'public'
+          ? t('LabelReviewYourPublicRating')
+          : count !== undefined
+            ? t('LabelReviewAverageOfRatings', { count })
+            : null
+    if (inPopup || !value || !description) return rating
+    return (
+      <TooltipCore lazy inline position="bottom" openOnClick={!primaryInputCanHover} text={description}>
+        {rating}
+      </TooltipCore>
     )
   }
 

@@ -1,4 +1,4 @@
-import type { LibraryRating } from '@/types/reviews'
+import type { EntityRatings } from '@/types/reviews'
 
 export type RatingMarkKind = 'private' | 'public' | 'average'
 
@@ -29,7 +29,7 @@ export function getRatingKindOfKey(key: string | undefined): RatingMarkKind | nu
 }
 
 /** The rating of each kind, or null where there is none */
-export function getRatingValues(rating: LibraryRating): Record<RatingMarkKind, number | null> {
+export function getRatingValues(rating: EntityRatings): Record<RatingMarkKind, number | null> {
   return {
     private: rating.myPrivateRating,
     public: rating.myPublicRating,
@@ -39,12 +39,12 @@ export function getRatingValues(rating: LibraryRating): Record<RatingMarkKind, n
 
 /**
  * The one rating shown for a book, podcast, author or series in a list: the user's private rating, else their public
- * rating, else everyone's average. `kinds` changes which kinds are tried and in what order.
+ * rating, else the average of the other users.
  */
-export function getRatingMark(rating: LibraryRating | undefined, kinds: RatingMarkKind[] = RATING_KINDS): RatingMark | null {
+export function getRatingMark(rating: EntityRatings | undefined): RatingMark | null {
   if (!rating) return null
   const values = getRatingValues(rating)
-  const kind = kinds.find((candidate) => values[candidate])
+  const kind = RATING_KINDS.find((candidate) => values[candidate])
   return kind ? { kind, value: values[kind] as number } : null
 }
 

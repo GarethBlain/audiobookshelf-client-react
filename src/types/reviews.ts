@@ -40,10 +40,13 @@ export interface LibraryRating {
   id: string
   myPublicRating: number | null
   myPrivateRating: number | null
-  /** Average of every user's public rating */
+  /** Average of the other users' public ratings. The user's own rating is left out. */
   averageRating: number | null
   ratingCount: number
 }
+
+/** The ratings of one thing, whichever request they came from */
+export type EntityRatings = Omit<LibraryRating, 'id'>
 
 export interface LibraryRatingsResponse {
   /** Books or podcasts, by the type of library */

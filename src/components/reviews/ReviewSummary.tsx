@@ -6,103 +6,102 @@ import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
 import type { EntityReviewsResponse, RelatedReviewSummary } from '@/types/reviews'
 import Link from 'next/link'
-import { useState } from 'react'
-import ReviewModal from './ReviewModal'
+import RatingMark from './RatingMark'
 import StarRating from './StarRating'
 
 interface ReviewSummaryProps {
   data: EntityReviewsResponse
-  /** Book or podcast title, author name or series name */
-  entityName: string
   /** Used to link related authors and series */
   libraryId: string
-  /** Called after the user saves or deletes their review */
-  onChanged: () => void
+  /** Called when the user asks to rate and review, or to change their review */
+  onEditReview: () => void
   /** Called when the user asks to read the reviews */
   onShowReviews: () => void
+  /**
+   * Set where the page has no reviews section of its own. The row then also has the button to rate and review,
+   * a link to the reviews when nobody gave stars, and the ratings of related authors and series.
+   */
+  standalone?: boolean
   className?: string
 }
 
 /**
- * Compact ratings row for a book, podcast, author or series: the user's own ratings, the public average,
- * the button to rate and review, and the user's ratings of related authors and series.
+ * The ratings of a book, podcast, author or series as a row of stars: the user's own ratings, then the average of the other users.
+ * Clicking one of the user's own ratings opens their review, clicking the average opens the reviews.
+ * Renders nothing when there is nothing to show.
  */
-export default function ReviewSummary({ data, entityName, libraryId, onChanged, onShowReviews, className }: ReviewSummaryProps) {
+export default function ReviewSummary({ data, libraryId, onEditReview, onShowReviews, standalone, className }: ReviewSummaryProps) {
   const t = useTypeSafeTranslations()
   const { user } = useUser()
-  const [isModalOpen, setIsModalOpen] = useState(false)
 
   const mine = data.mine
+  const hasAverage = data.ratingCount > 0 && !!data.averageRating
   const hasReviews = !!mine || data.reviews.length > 0
+  const canReview = user.type !== 'guest'
+  const showReviewsLink = !!standalone && hasReviews && !hasAverage
+  const showEditButton = !!standalone && canReview
+  const related = standalone ? data.related : []
+
+  const hasRow = !!mine?.privateRating || !!mine?.publicRating || hasAverage || showReviewsLink || showEditButton
+  if (!hasRow && !related.length) return null
 
   return (
     <section aria-label={t('HeaderReviews')} className={mergeClasses('flex flex-col gap-2', className)}>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        {mine?.privateRating ? <StarRating kind="private" value={mine.privateRating} label={t('LabelReviewPrivateRating')} /> : null}
-        {mine?.publicRating ? <StarRating kind="public" value={mine.publicRating} label={t('LabelReviewPublicRating')} /> : null}
+      {hasRow && (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          {mine?.privateRating ? (
+            <button type="button" className="inline-flex cursor-pointer items-center" onClick={onEditReview}>
+              <StarRating kind="private" value={mine.privateRating} label={t('LabelReviewPrivateRating')} />
+            </button>
+          ) : null}
+          {mine?.publicRating ? (
+            <button type="button" className="inline-flex cursor-pointer items-center" onClick={onEditReview}>
+              <StarRating kind="public" value={mine.publicRating} label={t('LabelReviewPublicRating')} />
+            </button>
+          ) : null}
 
-        {hasReviews && (
-          <button type="button" className="hover:text-foreground cursor-pointer text-sm" onClick={onShowReviews}>
-            {data.ratingCount > 0 && data.averageRating ? (
-              <StarRating
-                kind="average"
-                value={data.averageRating}
-                count={data.ratingCount}
-                explainCount
-                label={t('LabelReviewAverageRating')}
-                className="text-base"
-              />
-            ) : (
-              <span className="text-foreground-muted underline">{t('HeaderReviews')}</span>
-            )}
-          </button>
-        )}
+          {hasAverage && (
+            <button type="button" className="inline-flex cursor-pointer items-center" onClick={onShowReviews}>
+              <StarRating kind="average" value={data.averageRating} count={data.ratingCount} label={t('LabelReviewAverageRating')} />
+            </button>
+          )}
+          {showReviewsLink && (
+            <button type="button" className="text-foreground-muted hover:text-foreground cursor-pointer text-sm underline" onClick={onShowReviews}>
+              {t('HeaderReviews')}
+            </button>
+          )}
 
-        {user.type !== 'guest' && (
-          <Btn size="small" onClick={() => setIsModalOpen(true)}>
-            {mine ? t('ButtonEditReview') : t('ButtonRateAndReview')}
-          </Btn>
-        )}
-      </div>
+          {showEditButton && (
+            <Btn size="small" onClick={onEditReview}>
+              {mine ? t('ButtonEditReview') : t('ButtonRateAndReview')}
+            </Btn>
+          )}
+        </div>
+      )}
 
-      {data.related.length > 0 && (
+      {related.length > 0 && (
         <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
-          {data.related.map((related) => (
-            <RelatedRating key={`${related.entityType}-${related.entityId}`} related={related} libraryId={libraryId} />
+          {related.map((entry) => (
+            <RelatedRating key={`${entry.entityType}-${entry.entityId}`} related={entry} libraryId={libraryId} />
           ))}
         </ul>
       )}
-
-      <ReviewModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        entityType={data.entityType}
-        entityId={data.entityId}
-        entityName={entityName}
-        review={mine}
-        onSaved={onChanged}
-      />
     </section>
   )
 }
 
+/** A related author or series by name, with its rating mark after the name. Both lead to its page. */
 function RelatedRating({ related, libraryId }: { related: RelatedReviewSummary; libraryId: string }) {
   const t = useTypeSafeTranslations()
   const href = related.entityType === 'author' ? `/library/${libraryId}/authors/${related.entityId}` : `/library/${libraryId}/series/${related.entityId}`
-  const hasAnyRating = related.myPublicRating || related.myPrivateRating || related.ratingCount > 0
 
   return (
     <li className="flex flex-wrap items-center gap-x-2">
       <span className="text-foreground-muted">{related.entityType === 'author' ? t('LabelAuthor') : t('LabelSeries')}:</span>
       <Link href={href} className="link-underline">
         {related.name}
+        <RatingMark rating={related} className="ms-[0.35em]" />
       </Link>
-      {related.myPrivateRating ? <StarRating kind="private" value={related.myPrivateRating} label={t('LabelReviewPrivateRating')} /> : null}
-      {related.myPublicRating ? <StarRating kind="public" value={related.myPublicRating} label={t('LabelReviewPublicRating')} /> : null}
-      {!related.myPublicRating && !related.myPrivateRating && related.ratingCount > 0 && related.averageRating ? (
-        <StarRating kind="average" value={related.averageRating} count={related.ratingCount} explainCount label={t('LabelReviewAverageRating')} />
-      ) : null}
-      {!hasAnyRating && <span className="text-foreground-subdued">{t('LabelReviewNotRated')}</span>}
     </li>
   )
 }

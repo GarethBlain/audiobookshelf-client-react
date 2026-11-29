@@ -44,6 +44,14 @@ describe('<StarRating />', () => {
       cy.mount(<StarRating kind="average" value={4.3} count={12} label="Average rating" />)
       cy.get('[cy-id="averageBubble"]').should('have.text', '12').and('have.attr', 'aria-label', '12 ratings')
       cy.get('[cy-id="averageBubble"]').next().should('have.attr', 'aria-label', 'Average rating: 4.3 out of 5 stars')
+      cy.get('[cy-id="tooltip-reference"]').should('not.exist')
+    })
+
+    it('says what the count is in a pop-up when asked to', () => {
+      cy.mount(<StarRating kind="average" value={4.3} count={12} explainCount label="Average rating" />)
+      cy.get('[cy-id="averageBubble"]').should('not.have.attr', 'title')
+      cy.get('[cy-id="averageBubble"]').realHover()
+      cy.get('[cy-id="tooltip-floating"]').should('be.visible').and('have.text', '12 ratings')
     })
   })
 

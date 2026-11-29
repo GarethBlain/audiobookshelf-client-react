@@ -44,7 +44,14 @@ export default function ReviewSummary({ data, entityName, libraryId, onChanged, 
         {hasReviews && (
           <button type="button" className="hover:text-foreground cursor-pointer text-sm" onClick={onShowReviews}>
             {data.ratingCount > 0 && data.averageRating ? (
-              <StarRating kind="average" value={data.averageRating} count={data.ratingCount} label={t('LabelReviewAverageRating')} className="text-base" />
+              <StarRating
+                kind="average"
+                value={data.averageRating}
+                count={data.ratingCount}
+                explainCount
+                label={t('LabelReviewAverageRating')}
+                className="text-base"
+              />
             ) : (
               <span className="text-foreground-muted underline">{t('HeaderReviews')}</span>
             )}
@@ -93,7 +100,7 @@ function RelatedRating({ related, libraryId }: { related: RelatedReviewSummary; 
       {related.myPrivateRating ? <StarRating kind="private" value={related.myPrivateRating} label={t('LabelReviewPrivateRating')} /> : null}
       {related.myPublicRating ? <StarRating kind="public" value={related.myPublicRating} label={t('LabelReviewPublicRating')} /> : null}
       {!related.myPublicRating && !related.myPrivateRating && related.ratingCount > 0 && related.averageRating ? (
-        <StarRating kind="average" value={related.averageRating} count={related.ratingCount} label={t('LabelReviewAverageRating')} />
+        <StarRating kind="average" value={related.averageRating} count={related.ratingCount} explainCount label={t('LabelReviewAverageRating')} />
       ) : null}
       {!hasAnyRating && <span className="text-foreground-subdued">{t('LabelReviewNotRated')}</span>}
     </li>

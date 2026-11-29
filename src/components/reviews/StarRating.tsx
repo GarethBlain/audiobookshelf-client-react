@@ -1,5 +1,7 @@
 'use client'
 
+import { TooltipCore } from '@/components/ui/Tooltip'
+import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
 import type { RatingMarkKind } from '@/lib/reviewRatings'
@@ -21,17 +23,17 @@ const KIND_STYLES: Record<RatingMarkKind, { icon: string | null; colorClass: str
  * The speech bubble that stands for everyone's ratings. It holds how many ratings there are, or a star where a count
  * next to the rating's number would be misread. What is inside takes the page colour, like the empty part of a star.
  */
-function AverageBubble({ count, className }: { count?: number; className?: string }) {
+function AverageBubble({ count, explainCount, className }: { count?: number; explainCount?: boolean; className?: string }) {
   const t = useTypeSafeTranslations()
+  const primaryInputCanHover = usePrimaryInputCanHover()
   const countLabel = count === undefined ? undefined : t('LabelReviewRatingCount', { count })
 
-  return (
+  const bubble = (
     <span
       cy-id="averageBubble"
       role={countLabel ? 'img' : undefined}
       aria-label={countLabel}
       aria-hidden={!countLabel}
-      title={countLabel}
       className={mergeClasses(
         'bg-rating-average text-bg relative inline-flex h-[0.92em] min-w-[1em] shrink-0 items-center justify-center rounded-[0.25em] rounded-es-none px-[0.2em] leading-none font-bold',
         // The tail hangs below the box and takes no room, so the box lines up with the other icons
@@ -41,6 +43,13 @@ function AverageBubble({ count, className }: { count?: number; className?: strin
     >
       {count === undefined ? <span className="material-symbols fill text-[0.78em]">star</span> : <span className="text-[0.625em]">{count}</span>}
     </span>
+  )
+
+  if (!explainCount || !countLabel) return bubble
+  return (
+    <TooltipCore lazy inline position="bottom" openOnClick={!primaryInputCanHover} text={countLabel} className="shrink-0">
+      {bubble}
+    </TooltipCore>
   )
 }
 
@@ -92,6 +101,8 @@ interface StarRatingProps {
   hideIcon?: boolean
   /** How many ratings an average is made of, shown in a bubble in front of the stars */
   count?: number
+  /** Gives the count a pop-up that says what the number is. Leave out where the stars are already inside a pop-up. */
+  explainCount?: boolean
   className?: string
   disabled?: boolean
 }
@@ -100,7 +111,7 @@ interface StarRatingProps {
  * Every rating in the app is drawn by this component: five stars, the short icon-and-number form used in lists,
  * or clickable stars for setting a rating.
  */
-export default function StarRating({ value, kind, label, onChange, short, hideIcon, count, className, disabled }: StarRatingProps) {
+export default function StarRating({ value, kind, label, onChange, short, hideIcon, count, explainCount, className, disabled }: StarRatingProps) {
   const t = useTypeSafeTranslations()
   const [hoverValue, setHoverValue] = useState<number | null>(null)
   const { icon, colorClass } = KIND_STYLES[kind]
@@ -127,7 +138,7 @@ export default function StarRating({ value, kind, label, onChange, short, hideIc
     return (
       <span className={mergeClasses('inline-flex items-center gap-[0.25em]', className)}>
         {icon && !hideIcon && <RatingKindIcon kind={kind} className="text-[1.2em]" />}
-        {count !== undefined && !hideIcon && <AverageBubble count={count} className="text-[1.2em]" />}
+        {count !== undefined && !hideIcon && <AverageBubble count={count} explainCount={explainCount} className="text-[1.2em]" />}
         <span role="img" aria-label={ariaLabel} className="inline-flex items-center px-[0.1em]">
           {stars}
         </span>

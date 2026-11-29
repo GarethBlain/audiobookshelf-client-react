@@ -52,3 +52,38 @@ export function getRatingMark(rating: EntityRatings | undefined): RatingMark | n
 export function splitAuthorLine(authorLine: string): string[] {
   return authorLine.split(', ')
 }
+
+/** The words of a name in a fixed order, so a name and its "Last, First" form compare as equal */
+function getSortedWords(name: string): string {
+  return name
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .sort()
+    .join(' ')
+}
+
+/**
+ * The authors on a card's author line when it shows them as "Last, First" names. The comma inside a name looks the
+ * same as the comma between two authors, so the line is cut by matching it against the same authors' usual names,
+ * which come in the same order: each author takes parts of the line until they hold the words of that author's name.
+ * Returns null when the line and the names do not match up, so that no author is given another author's rating.
+ */
+export function splitLastFirstAuthorLine(lastFirstLine: string, names: string[]): string[] | null {
+  const parts = lastFirstLine.split(', ')
+  const authors: string[] = []
+  let nextPart = 0
+
+  for (const name of names) {
+    const words = getSortedWords(name)
+    let author = ''
+    while (getSortedWords(author) !== words) {
+      // Out of parts, or already as long as the name without being it
+      if (nextPart >= parts.length || getSortedWords(author).length >= words.length) return null
+      author = author ? `${author}, ${parts[nextPart]}` : parts[nextPart]
+      nextPart++
+    }
+    authors.push(author)
+  }
+
+  return nextPart === parts.length ? authors : null
+}

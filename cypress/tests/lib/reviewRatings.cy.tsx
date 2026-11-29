@@ -1,4 +1,4 @@
-import { getRatingKindOfKey, getRatingMark, splitAuthorLine } from '@/lib/reviewRatings'
+import { getRatingKindOfKey, getRatingMark, splitAuthorLine, splitLastFirstAuthorLine } from '@/lib/reviewRatings'
 import type { LibraryRating } from '@/types/reviews'
 
 function makeRating(overrides: Partial<LibraryRating> = {}): LibraryRating {
@@ -50,5 +50,28 @@ describe('splitAuthorLine', () => {
 
   it('returns a single author as is', () => {
     expect(splitAuthorLine('Ann Writer')).to.deep.eq(['Ann Writer'])
+  })
+})
+
+describe('splitLastFirstAuthorLine', () => {
+  it('returns each author in order', () => {
+    expect(splitLastFirstAuthorLine('Fourth, Kit, Explicit, Jo, Writer, Ivo', ['Kit Fourth', 'Jo Explicit', 'Ivo Writer'])).to.deep.eq([
+      'Fourth, Kit',
+      'Explicit, Jo',
+      'Writer, Ivo'
+    ])
+    expect(splitLastFirstAuthorLine('Writer, Ann', ['Ann Writer'])).to.deep.eq(['Writer, Ann'])
+  })
+
+  it('keeps an author with one name or with several whole', () => {
+    expect(splitLastFirstAuthorLine('Plato, Writer, Ann', ['Plato', 'Ann Writer'])).to.deep.eq(['Plato', 'Writer, Ann'])
+    expect(splitLastFirstAuthorLine('Le Guin, Ursula K., Plato', ['Ursula K. Le Guin', 'Plato'])).to.deep.eq(['Le Guin, Ursula K.', 'Plato'])
+  })
+
+  it('returns null when the line is not those authors', () => {
+    expect(splitLastFirstAuthorLine('1997', ['Ann Writer'])).to.eq(null)
+    expect(splitLastFirstAuthorLine('Writer, Ann, Fourth, Kit', ['Ann Writer'])).to.eq(null)
+    expect(splitLastFirstAuthorLine('Writer, Ann', ['Ann Writer', 'Kit Fourth'])).to.eq(null)
+    expect(splitLastFirstAuthorLine('Writer, Anne', ['Ann Writer'])).to.eq(null)
   })
 })

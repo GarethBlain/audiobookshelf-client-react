@@ -6,7 +6,7 @@ import { useLibraryRatings, useListRatingKinds } from '@/contexts/LibraryRatings
 import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
-import { getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS, splitAuthorLine } from '@/lib/reviewRatings'
+import { getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS, splitAuthorLine, splitLastFirstAuthorLine } from '@/lib/reviewRatings'
 import type { LibraryItem } from '@/types/api'
 import type { EntityRatings, RelatedReviewSummary } from '@/types/reviews'
 import { Fragment } from 'react'
@@ -155,14 +155,18 @@ export function RatedAuthorLine({ text, media }: { text: string; media: LibraryI
   const { authorRatingsByName: authorRatings } = useLibraryRatings()
   const authorLine = 'authorName' in media.metadata ? media.metadata.authorName : null
 
-  // The line can show something else, such as "Last, First" names while sorting by author
-  if (!authorRatings.size || !authorLine || text !== authorLine) return text
+  if (!authorRatings.size || !authorLine) return text
 
-  return splitAuthorLine(text).map((name, index) => (
+  // The line shows the same authors as "Last, First" names while sorting by them, or something else, such as a year
+  const names = splitAuthorLine(authorLine)
+  const shownNames = text === authorLine ? names : splitLastFirstAuthorLine(text, names)
+  if (!shownNames) return text
+
+  return shownNames.map((shownName, index) => (
     <Fragment key={index}>
       {index > 0 && ', '}
-      {name}
-      <RatingMark rating={authorRatings.get(name)} heading={name} className="ms-[0.25em]" />
+      {shownName}
+      <RatingMark rating={authorRatings.get(names[index])} heading={names[index]} className="ms-[0.25em]" />
     </Fragment>
   ))
 }

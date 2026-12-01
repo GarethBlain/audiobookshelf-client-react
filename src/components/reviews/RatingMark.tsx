@@ -6,7 +6,15 @@ import { useLibraryRatings, useListRatingKinds } from '@/contexts/LibraryRatings
 import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
-import { ENTITY_TYPE_LABEL_KEYS, findRatedAuthors, getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS } from '@/lib/reviewRatings'
+import {
+  ENTITY_TYPE_LABEL_KEYS,
+  findRatedAuthors,
+  getRatingMark,
+  getRatingValues,
+  RATING_KINDS,
+  getWrittenReviews,
+  RATING_LABEL_KEYS
+} from '@/lib/reviewRatings'
 import type { LibraryItem } from '@/types/api'
 import type { EntityRatings, RelatedReviewSummary, ReviewEntityType } from '@/types/reviews'
 import { Fragment } from 'react'
@@ -27,7 +35,7 @@ interface RatingTooltipProps extends RatedEntity {
 
 /**
  * The pop-up with every rating of a book, podcast, author or series: what it is and its name, then each rating with
- * whose it is in words, always in the order private, public, average
+ * a speech bubble where it has words with it, and whose it is in words, always in the order private, public, average
  */
 function RatingTooltip({ rating, entityType, name, className, children }: RatingTooltipProps) {
   const t = useTypeSafeTranslations()
@@ -50,16 +58,20 @@ function RatingTooltip({ rating, entityType, name, className, children }: Rating
           <span cy-id="ratingPopupName" className="border-foreground/20 mb-1 block border-b pb-1 font-semibold">
             {name}
           </span>
-          <span className="grid grid-cols-[auto_auto] items-center gap-x-[0.75em]">
+          <span className="grid grid-cols-[auto_auto] items-center gap-x-[0.5em] gap-y-[0.25em]">
             {RATING_KINDS.map((kind) => {
               const value = values[kind]
-              if (!value) return null
+              const written = getWrittenReviews(rating, kind)
+              // The user's own notes or review show without stars; the average needs stars to show at all
+              if (!value && (kind === 'average' || !written)) return null
               const count = kind === 'average' ? rating.ratingCount : undefined
               return (
                 <Fragment key={kind}>
-                  <StarRating inPopup kind={kind} value={value} count={count} label={t(RATING_LABEL_KEYS[kind])} className="flex" />
+                  <StarRating inPopup kind={kind} value={value} count={count} written={written} label={t(RATING_LABEL_KEYS[kind])} className="flex" />
                   <span cy-id="ratingPopupDescription" className="text-foreground-muted whitespace-nowrap">
-                    {getRatingDescription(t, kind, count)}
+                    {getRatingDescription(t, kind, { value, count, written })}
+                    {/* The average's reviews are too many to show here, so it says how many there are */}
+                    {kind === 'average' && written?.count !== undefined && <>, {t('LabelReviewWithReviewCount', { count: written.count })}</>}
                   </span>
                 </Fragment>
               )
@@ -90,7 +102,7 @@ export default function RatingMark({ rating, entityType, name, className }: Rati
 
   return (
     <RatingTooltip rating={rating} entityType={entityType} name={name} className={className}>
-      <StarRating short kind={mark.kind} value={mark.value} label={t(RATING_LABEL_KEYS[mark.kind])} />
+      <StarRating short kind={mark.kind} value={mark.value} note={mark.note} label={t(RATING_LABEL_KEYS[mark.kind])} />
     </RatingTooltip>
   )
 }
@@ -157,7 +169,13 @@ export function EntityRatingLines({ id, isSkeleton, className }: EntityRatingLin
     if (!rating || !values?.[kind]) return null
     return (
       <p key={kind} cy-id="ratingLine" className={lineClassName} style={{ fontSize: '0.8em' }}>
-        <StarRating kind={kind} value={values[kind]} count={kind === 'average' ? rating.ratingCount : undefined} label={label} />
+        <StarRating
+          kind={kind}
+          value={values[kind]}
+          count={kind === 'average' ? rating.ratingCount : undefined}
+          written={getWrittenReviews(rating, kind)}
+          label={label}
+        />
       </p>
     )
   })

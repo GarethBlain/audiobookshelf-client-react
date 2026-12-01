@@ -4,17 +4,21 @@ import { TooltipCore } from '@/components/ui/Tooltip'
 import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
-import type { RatingMarkKind } from '@/lib/reviewRatings'
+import type { RatingMarkKind, WrittenReviews } from '@/lib/reviewRatings'
 import { useState } from 'react'
+import { CommentBubble, RatingRowIcon, useCommentBubbleLabel } from './RatingRowIcons'
 
 const MAX_STARS = 5
+
+/** A review in a rating's pop-up wraps at about this width, a comfortable line to read */
+const REVIEW_TOOLTIP_MAX_WIDTH = 320
 
 /** The star shape leaves this share of its icon box empty on each side */
 const STAR_INSET_PERCENT = 8
 
 /** The icon and colour of each kind of rating, kept in one place so a kind looks the same wherever it is shown */
 const KIND_STYLES: Record<RatingMarkKind, { icon: string; colorClass: string }> = {
-  average: { icon: 'chat_bubble', colorClass: 'text-rating-average' },
+  average: { icon: 'groups', colorClass: 'text-rating-average' },
   public: { icon: 'person', colorClass: 'text-rating-public' },
   private: { icon: 'lock', colorClass: 'text-rating-private' }
 }
@@ -23,40 +27,17 @@ const KIND_STYLES: Record<RatingMarkKind, { icon: string; colorClass: string }> 
  * Size and place each icon in the short form so it looks as big as the others and sits level with the number, judged by
  * eye rather than by the icon's box. Each size is halfway between one size for all and the size that gives every shape
  * the same outline area (the area inside a band stretched round it), and each shape's centre of mass is set level with
- * the centre of the digits. Worked out from the glyphs of Material Symbols Rounded and Source Sans Pro.
+ * the centre of the digits. Worked out from the glyphs of Material Symbols Rounded and Source Sans Pro. The three people
+ * of the average are a quarter bigger than the rule gives, by eye, as the shape is wide and short.
  */
 const SHORT_ICON_CLASSES: Record<RatingMarkKind, string> = {
-  average: 'me-[0.07em] text-[0.936em] align-[-0.213em]!',
+  average: 'me-[0.07em] text-[1.301em] align-[-0.213em]!',
   public: 'me-[0.07em] text-[1.091em] align-[-0.148em]!',
   private: 'me-[0.07em] text-[0.977em] align-[-0.144em]!'
 }
 
 /** The star after the number in the short form, sized and placed the same way as the icons */
 const SHORT_STAR_CLASSES = 'ms-[0.07em] text-[1.07em] align-[-0.181em]!'
-
-/**
- * The speech bubble that holds how many ratings an average is made of, in front of its stars. The number inside takes the
- * page colour, like the empty part of a star.
- */
-function AverageBubble({ count, className }: { count: number; className?: string }) {
-  const t = useTypeSafeTranslations()
-
-  return (
-    <span
-      cy-id="averageBubble"
-      role="img"
-      aria-label={t('LabelReviewRatingCount', { count })}
-      className={mergeClasses(
-        'bg-rating-average text-bg relative inline-flex h-[0.92em] min-w-[1em] shrink-0 items-center justify-center rounded-[0.25em] rounded-es-none px-[0.2em] leading-none font-bold',
-        // The tail hangs below the box and takes no room, so the box lines up with the other icons
-        "after:border-t-rating-average after:absolute after:start-0 after:top-[calc(100%-1px)] after:border-e-[0.3em] after:border-t-[0.25em] after:border-e-transparent after:content-['']",
-        className
-      )}
-    >
-      <span className="text-[0.625em]">{count}</span>
-    </span>
-  )
-}
 
 /** The icon that stands for a kind of rating */
 export function RatingKindIcon({ kind, className }: { kind: RatingMarkKind; className?: string }) {
@@ -71,11 +52,21 @@ export function RatingKindIcon({ kind, className }: { kind: RatingMarkKind; clas
 
 type Translate = ReturnType<typeof useTypeSafeTranslations>
 
-/** Whose rating this is, in words, as pop-ups say it. An average needs to know how many ratings it is made of. */
-export function getRatingDescription(t: Translate, kind: RatingMarkKind, count?: number): string | null {
-  if (kind === 'private') return t('LabelReviewYourPrivateRating')
-  if (kind === 'public') return t('LabelReviewYourPublicRating')
-  return count === undefined ? null : t('LabelReviewAverageOfRatings', { count })
+/**
+ * Whose rating or review this is, in words, as pop-ups say it: "Your private rating", "Your private review" or "Your
+ * private rating and review", by what the user gave. An average needs to know how many ratings it is made of.
+ */
+export function getRatingDescription(
+  t: Translate,
+  kind: RatingMarkKind,
+  { value, count, written }: { value: number | null; count?: number; written?: WrittenReviews | null }
+): string | null {
+  if (kind === 'average') return count === undefined || !value ? null : t('LabelReviewAverageOfRatings', { count })
+  const isPrivate = kind === 'private'
+  if (value && written) return isPrivate ? t('LabelReviewYourPrivateRatingAndReview') : t('LabelReviewYourPublicRatingAndReview')
+  if (value) return isPrivate ? t('LabelReviewYourPrivateRating') : t('LabelReviewYourPublicRating')
+  if (written) return isPrivate ? t('LabelReviewYourPrivateReview') : t('LabelReviewYourPublicReview')
+  return null
 }
 
 /** One star, filled from the start by `fill` (0 to 1). The empty part takes the page colour, edged in the star's colour. */
@@ -112,8 +103,12 @@ interface StarRatingProps {
   short?: boolean
   /** Leaves out the icon in front of the stars, for when a heading next to them already shows it */
   hideIcon?: boolean
-  /** How many ratings an average is made of, shown in a bubble in front of the stars */
+  /** How many ratings an average is made of, shown on the three-people icon in front of the stars */
   count?: number
+  /** Set when the rating has words with it, shown as a speech bubble after the stars, or on its own without stars */
+  written?: WrittenReviews | null
+  /** In the short form, a higher kind that has the user's words but no stars, shown as a bubble after the mark */
+  note?: RatingMarkKind | null
   /** Set where the stars are inside a pop-up. Everywhere else a row of stars has a pop-up that says in words whose rating it is. */
   inPopup?: boolean
   className?: string
@@ -124,23 +119,30 @@ interface StarRatingProps {
  * Every rating in the app is drawn by this component: five stars, the short icon-and-number form used in lists,
  * or clickable stars for setting a rating.
  */
-export default function StarRating({ value, kind, label, onChange, short, hideIcon, count, inPopup, className, disabled }: StarRatingProps) {
+export default function StarRating({ value, kind, label, onChange, short, hideIcon, count, written, note, inPopup, className, disabled }: StarRatingProps) {
   const t = useTypeSafeTranslations()
+  const getBubbleLabel = useCommentBubbleLabel()
   const primaryInputCanHover = usePrimaryInputCanHover()
   const [hoverValue, setHoverValue] = useState<number | null>(null)
   const { colorClass } = KIND_STYLES[kind]
   const ariaLabel = value ? `${label}: ${t('LabelReviewStarsOutOfFive', { 0: value })}` : `${label}: ${t('LabelReviewNotRated')}`
 
   if (short) {
-    if (!value) return null
+    if (!value && !note) return null
+    const shortLabel = [value ? ariaLabel : null, note ? getBubbleLabel(note) : null].filter(Boolean).join(', ')
     return (
       // Kept inline so the number sits on the same baseline as the name it follows
-      <span role="img" aria-label={ariaLabel} className={mergeClasses('font-semibold whitespace-nowrap', colorClass, className)}>
+      <span role="img" aria-label={shortLabel} className={mergeClasses('font-semibold whitespace-nowrap', colorClass, className)}>
         <RatingKindIcon kind={kind} className={SHORT_ICON_CLASSES[kind]} />
-        {value}
-        <span className={mergeClasses('material-symbols fill', SHORT_STAR_CLASSES)} aria-hidden>
-          star
-        </span>
+        {value && (
+          <>
+            {value}
+            <span className={mergeClasses('material-symbols fill', SHORT_STAR_CLASSES)} aria-hidden>
+              star
+            </span>
+          </>
+        )}
+        {note && <CommentBubble kind={note} size="mark" />}
       </span>
     )
   }
@@ -154,19 +156,47 @@ export default function StarRating({ value, kind, label, onChange, short, hideIc
   if (!onChange) {
     const rating = (
       <span className={mergeClasses('inline-flex items-center gap-[0.25em]', className)}>
-        {/* An average shows the bubble with its count in front of its stars instead of its icon */}
-        {kind !== 'average' && !hideIcon && <RatingKindIcon kind={kind} className="text-[1.2em]" />}
-        {count !== undefined && !hideIcon && <AverageBubble count={count} className="text-[1.2em]" />}
-        <span role="img" aria-label={ariaLabel} className="inline-flex items-center px-[0.1em]">
-          {stars}
-        </span>
+        {/* Another user's single rating is drawn as an average but has no icon, as it is not the average of several */}
+        {!hideIcon && (kind !== 'average' || count !== undefined) && <RatingRowIcon kind={kind} count={count} />}
+        {/* A rating with words but no stars shows only its icon and bubble */}
+        {(value || !written) && (
+          <span role="img" aria-label={ariaLabel} className="inline-flex items-center px-[0.1em]">
+            {stars}
+          </span>
+        )}
+        {written && <CommentBubble kind={kind} count={written.count} />}
       </span>
     )
 
-    const description = getRatingDescription(t, kind, count)
-    if (inPopup || !value || !description) return rating
+    // A row of the user's own words without stars says so, like a row of stars says whose rating it is
+    // A row of the user's own review without stars says so, like a row of stars says whose rating it is
+    const description = getRatingDescription(t, kind, { value, count, written })
+    if (inPopup || !description) return rating
+
+    // Under it, the review itself in full, with its line breaks kept, or on the average how many reviews there are.
+    // Where the review has not been loaded, as on cards, the heading already says there is one.
+    const detail = !written ? null : written.count !== undefined ? t('LabelReviewWithReviewCount', { count: written.count }) : written.text
     return (
-      <TooltipCore lazy inline position="bottom" openOnClick={!primaryInputCanHover} text={description}>
+      <TooltipCore
+        lazy
+        inline
+        position="bottom"
+        openOnClick={!primaryInputCanHover}
+        maxWidth={REVIEW_TOOLTIP_MAX_WIDTH}
+        tooltipClassName={detail ? 'text-start' : undefined}
+        text={
+          detail ? (
+            <>
+              <span className="block font-semibold">{description}</span>
+              <span cy-id="ratingReviewText" className="block whitespace-pre-line">
+                {detail}
+              </span>
+            </>
+          ) : (
+            description
+          )
+        }
+      >
         {rating}
       </TooltipCore>
     )

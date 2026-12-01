@@ -36,33 +36,54 @@ export default function ReviewSummary({ data, libraryId, onEditReview, onShowRev
 
   const mine = data.mine
   const hasAverage = data.ratingCount > 0 && !!data.averageRating
+  // The reviews listed are the other users' only, so the user's own review is not counted
+  const writtenReviewCount = data.reviews.filter((review) => review.review).length
   const hasReviews = !!mine || data.reviews.length > 0
   const canReview = user.type !== 'guest'
   const showReviewsLink = !!standalone && hasReviews && !hasAverage
   const showEditButton = !!standalone && canReview
   const related = standalone ? data.related : []
 
-  const hasRow = !!mine?.privateRating || !!mine?.publicRating || hasAverage || showReviewsLink || showEditButton
+  // The user's own notes or review show as a row even without stars
+  const hasPrivate = !!mine?.privateRating || !!mine?.privateNotes
+  const hasPublic = !!mine?.publicRating || !!mine?.publicReview
+  const hasRow = hasPrivate || hasPublic || hasAverage || showReviewsLink || showEditButton
   if (!hasRow && !related.length) return null
 
   return (
     <section aria-label={t('HeaderReviews')} className={mergeClasses('flex flex-col gap-2', className)}>
       {hasRow && (
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          {mine?.privateRating ? (
+          {mine && hasPrivate ? (
             <button type="button" className="inline-flex cursor-pointer items-center" onClick={onEditReview}>
-              <StarRating kind="private" value={mine.privateRating} label={t('LabelReviewPrivateRating')} />
+              <StarRating
+                kind="private"
+                value={mine.privateRating}
+                written={mine.privateNotes ? { text: mine.privateNotes } : null}
+                label={t('LabelReviewPrivateRating')}
+              />
             </button>
           ) : null}
-          {mine?.publicRating ? (
+          {mine && hasPublic ? (
             <button type="button" className="inline-flex cursor-pointer items-center" onClick={onEditReview}>
-              <StarRating kind="public" value={mine.publicRating} label={t('LabelReviewPublicRating')} />
+              <StarRating
+                kind="public"
+                value={mine.publicRating}
+                written={mine.publicReview ? { text: mine.publicReview } : null}
+                label={t('LabelReviewPublicRating')}
+              />
             </button>
           ) : null}
 
           {hasAverage && (
             <button type="button" className="inline-flex cursor-pointer items-center" onClick={onShowReviews}>
-              <StarRating kind="average" value={data.averageRating} count={data.ratingCount} label={t('LabelReviewAverageRating')} />
+              <StarRating
+                kind="average"
+                value={data.averageRating}
+                count={data.ratingCount}
+                written={writtenReviewCount ? { count: writtenReviewCount } : null}
+                label={t('LabelReviewAverageRating')}
+              />
             </button>
           )}
           {showReviewsLink && (
@@ -98,7 +119,7 @@ function RelatedRating({ related, libraryId }: { related: RelatedReviewSummary; 
   return (
     <li className="flex flex-wrap items-center gap-x-2">
       <span className="text-foreground-muted">{related.entityType === 'author' ? t('LabelAuthor') : t('LabelSeries')}:</span>
-      <Link href={href} className="link-underline">
+      <Link href={href} className="link-underline-whole">
         {related.name}
         <RatingMark rating={related} entityType={related.entityType} name={related.name} className="ms-[0.35em]" />
       </Link>

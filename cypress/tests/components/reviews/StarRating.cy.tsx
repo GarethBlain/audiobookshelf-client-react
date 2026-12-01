@@ -35,15 +35,32 @@ describe('<StarRating />', () => {
       cy.get('[role="img"]').prev().should('not.exist')
     })
 
+    it('shows only the icon and bubble for the user own words without stars', () => {
+      cy.mount(<StarRating kind="private" value={null} written={{}} label="Private rating" />)
+      cy.get('[cy-id="star"]').should('not.exist')
+      cy.contains('.material-symbols', 'lock').should('exist')
+      cy.get('[cy-id="commentBubble"]').should('have.attr', 'aria-label', 'You wrote a private review')
+    })
+
     it('leaves out the icon when asked to', () => {
       cy.mount(<StarRating kind="private" hideIcon value={4} label="Private rating" />)
       cy.contains('.material-symbols', 'lock').should('not.exist')
     })
 
-    it('shows how many ratings an average is made of in a bubble in front of the stars', () => {
+    it('shows how many ratings an average is made of on the three-people icon in front of the stars', () => {
       cy.mount(<StarRating kind="average" value={4.3} count={12} label="Average rating" />)
-      cy.get('[cy-id="averageBubble"]').should('have.text', '12').and('have.attr', 'aria-label', '12 ratings')
-      cy.get('[cy-id="averageBubble"]').next().should('have.attr', 'aria-label', 'Average rating: 4.3 out of 5 stars')
+      cy.contains('.material-symbols.text-rating-average', 'groups').should('exist')
+      cy.get('[cy-id="ratingCountBadge"]').should('have.text', '12')
+      cy.get('[aria-label="12 ratings"]').next().should('have.attr', 'aria-label', 'Average rating: 4.3 out of 5 stars')
+    })
+
+    it('shows a speech bubble after the stars when the rating has words with it', () => {
+      cy.mount(<StarRating kind="average" value={4.3} count={12} written={{ count: 3 }} label="Average rating" />)
+      cy.get('[cy-id="commentBubble"]').should('have.text', '3')
+      cy.mount(<StarRating kind="private" value={4} written={{}} label="Private rating" />)
+      cy.get('[cy-id="commentBubble"]').should('have.attr', 'aria-label', 'You wrote a private review')
+      cy.mount(<StarRating kind="public" value={4} label="Public rating" />)
+      cy.get('[cy-id="commentBubble"]').should('not.exist')
     })
 
     it('says in a pop-up whose rating it is', () => {
@@ -55,7 +72,6 @@ describe('<StarRating />', () => {
       }
 
       cy.mount(<StarRating kind="average" value={4.3} count={12} label="Average rating" />)
-      cy.get('[cy-id="averageBubble"]').should('not.have.attr', 'title')
       hoverShows('Average of 12 ratings from other users')
 
       cy.mount(<StarRating kind="private" value={4} label="Private rating" />)
@@ -63,6 +79,19 @@ describe('<StarRating />', () => {
 
       cy.mount(<StarRating kind="public" value={4} label="Public rating" />)
       hoverShows('Your public rating')
+    })
+
+    it('shows the review in full under whose rating it is, keeping its line breaks', () => {
+      cy.mount(<StarRating kind="private" value={4} written={{ text: 'First line\nSecond line' }} label="Private rating" />)
+      cy.get('[cy-id="tooltip-reference"]').realHover()
+      cy.get('[cy-id="tooltip-floating"]').should('be.visible').and('contain.text', 'Your private rating and review')
+      cy.get('[cy-id="ratingReviewText"]').should('have.text', 'First line\nSecond line').and('have.css', 'white-space', 'pre-line')
+    })
+
+    it('says how many reviews an average has under it', () => {
+      cy.mount(<StarRating kind="average" value={4.3} count={12} written={{ count: 3 }} label="Average rating" />)
+      cy.get('[cy-id="tooltip-reference"]').realHover()
+      cy.get('[cy-id="ratingReviewText"]').should('have.text', 'with 3 reviews')
     })
 
     it('has no pop-up for one person rating, for no rating or inside another pop-up', () => {
@@ -84,10 +113,22 @@ describe('<StarRating />', () => {
       cy.get('[cy-id="star"]').should('not.exist')
     })
 
-    it('shows a speech bubble icon for an average', () => {
+    it('shows the three-people icon for an average, without its count', () => {
       cy.mount(<StarRating short kind="average" value={4.3} label="Average rating" />)
-      cy.get('[role="img"]').should('have.text', 'chat_bubble4.3star').and('have.class', 'text-rating-average')
-      cy.get('[cy-id="averageBubble"]').should('not.exist')
+      cy.get('[role="img"]').should('have.text', 'groups4.3star').and('have.class', 'text-rating-average')
+      cy.get('[cy-id="ratingCountBadge"]').should('not.exist')
+    })
+
+    it('adds a bubble for notes of a higher kind', () => {
+      cy.mount(<StarRating short kind="public" value={5} note="private" label="Public rating" />)
+      cy.get('[cy-id="commentBubble"]').should('have.attr', 'aria-label', 'You wrote a private review')
+      cy.get('[role="img"]').first().should('have.attr', 'aria-label', 'Public rating: 5 out of 5 stars, You wrote a private review')
+    })
+
+    it('shows only the icon and bubble for notes without stars', () => {
+      cy.mount(<StarRating short kind="public" value={null} note="public" label="Public rating" />)
+      cy.get('[role="img"]').first().should('have.text', 'person').and('have.attr', 'aria-label', 'You wrote a public review')
+      cy.get('[cy-id="commentBubble"]').should('exist')
     })
 
     it('shows nothing when not rated', () => {

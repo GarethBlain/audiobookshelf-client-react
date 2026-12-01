@@ -33,6 +33,10 @@ export interface RelatedReviewSummary {
   myPrivateRating: number | null
   averageRating: number | null
   ratingCount: number
+  /** How many of the other users wrote a public review */
+  reviewCount: number
+  myHasPublicReview: boolean
+  myHasPrivateNotes: boolean
 }
 
 /** Ratings of one book, podcast, author or series, as listed for a whole library */
@@ -43,6 +47,12 @@ export interface LibraryRating {
   /** Average of the other users' public ratings. The user's own rating is left out. */
   averageRating: number | null
   ratingCount: number
+  /** How many of the other users wrote a public review */
+  reviewCount: number
+  /** Whether the user wrote a public review of their own */
+  myHasPublicReview: boolean
+  /** Whether the user wrote private notes */
+  myHasPrivateNotes: boolean
 }
 
 /** The ratings of one thing, whichever request they came from */

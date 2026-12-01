@@ -4,7 +4,10 @@ export type RatingMarkKind = 'private' | 'public' | 'average'
 
 export interface RatingMark {
   kind: RatingMarkKind
-  value: number
+  /** The stars shown, or null when the user only wrote notes or a review */
+  value: number | null
+  /** A higher kind than the stars shown that has words with it but no stars, shown as a bubble after the mark */
+  note: RatingMarkKind | null
 }
 
 /** The kinds of rating in the order they are always shown */
@@ -31,6 +34,23 @@ export const ENTITY_TYPE_LABEL_KEYS = {
   series: 'LabelSeries'
 } as const satisfies Record<ReviewEntityType, string>
 
+/** That a rating has words with it, and on an average how many of the other users wrote a review */
+export interface WrittenReviews {
+  count?: number
+  /** The user's own review, where it has been loaded, shown in full when the rating is pointed at */
+  text?: string | null
+}
+
+/**
+ * Whether a rating has words with it: the user's own private notes or public review, or on the average how many of
+ * the other users wrote a review. Null when it has none.
+ */
+export function getWrittenReviews(rating: EntityRatings, kind: RatingMarkKind): WrittenReviews | null {
+  if (kind === 'private') return rating.myHasPrivateNotes ? {} : null
+  if (kind === 'public') return rating.myHasPublicReview ? {} : null
+  return rating.reviewCount > 0 ? { count: rating.reviewCount } : null
+}
+
 /** The kind of rating a sort key or filter group stands for, or null when it is not a rating */
 export function getRatingKindOfKey(key: string | undefined): RatingMarkKind | null {
   return RATING_KINDS.find((kind) => RATING_KEYS[kind] === key) ?? null
@@ -47,13 +67,23 @@ export function getRatingValues(rating: EntityRatings): Record<RatingMarkKind, n
 
 /**
  * The one rating shown for a book, podcast, author or series in a list: the user's private rating, else their public
- * rating, else the average of the other users.
+ * rating, else the average of the other users. When a kind above the one shown has the user's notes or review but no
+ * stars, the mark also carries that kind, the private one first, so the list says they wrote something. Notes of the
+ * kind shown or below are not mentioned. With no stars at all, the mark is the user's notes or review on its own.
  */
 export function getRatingMark(rating: EntityRatings | undefined): RatingMark | null {
   if (!rating) return null
   const values = getRatingValues(rating)
+  const hasText: Record<RatingMarkKind, boolean> = { private: rating.myHasPrivateNotes, public: rating.myHasPublicReview, average: false }
+
   const kind = RATING_KINDS.find((candidate) => values[candidate])
-  return kind ? { kind, value: values[kind] as number } : null
+  if (kind) {
+    const higherKinds = RATING_KINDS.slice(0, RATING_KINDS.indexOf(kind))
+    return { kind, value: values[kind], note: higherKinds.find((candidate) => hasText[candidate]) ?? null }
+  }
+
+  const textKind = RATING_KINDS.find((candidate) => hasText[candidate])
+  return textKind ? { kind: textKind, value: null, note: textKind } : null
 }
 
 /** A name can hold this many parts with a comma between them, as "Last, First" does */

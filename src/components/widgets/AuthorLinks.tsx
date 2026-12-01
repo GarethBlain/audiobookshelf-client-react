@@ -50,7 +50,7 @@ export default function AuthorLinks({ libraryId, authors, onNavigate, tabIndex, 
       <Link
         key={segment.author.id}
         href={`/library/${libraryId}/authors/${segment.author.id}`}
-        className="link-underline"
+        className={renderAfterName ? 'link-underline-whole' : 'link-underline'}
         onClick={onNavigate}
         tabIndex={tabIndex}
         prefetch={prefetch}

@@ -179,7 +179,7 @@ export default function LibraryItemClient({ libraryItem: initialLibraryItem }: L
                     {bookSeries.map((series, index) => {
                       return (
                         <Fragment key={series.id}>
-                          <Link href={`/library/${library.id}/series/${series.id}`} className="text-foreground-muted link-underline text-lg">
+                          <Link href={`/library/${library.id}/series/${series.id}`} className="text-foreground-muted link-underline-whole text-lg">
                             {series.name}
                             {series.sequence && <span className="text-foreground-muted text-lg"> #{series.sequence}</span>}
                             <RelatedRatingMark related={reviews?.related} id={series.id} className="ms-[0.35em]" />

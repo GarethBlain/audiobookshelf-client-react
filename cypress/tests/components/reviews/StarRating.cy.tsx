@@ -78,16 +78,16 @@ describe('<StarRating />', () => {
   })
 
   describe('short', () => {
-    it('shows the icon then the number', () => {
+    it('shows the icon, the number then a star', () => {
       cy.mount(<StarRating short kind="private" value={5} label="Private rating" />)
-      cy.get('[role="img"]').should('have.attr', 'aria-label', 'Private rating: 5 out of 5 stars').and('have.text', 'lock5')
+      cy.get('[role="img"]').should('have.attr', 'aria-label', 'Private rating: 5 out of 5 stars').and('have.text', 'lock5star')
       cy.get('[cy-id="star"]').should('not.exist')
     })
 
-    it('shows a star in a bubble for an average', () => {
+    it('shows a speech bubble icon for an average', () => {
       cy.mount(<StarRating short kind="average" value={4.3} label="Average rating" />)
-      cy.get('[role="img"]').should('have.text', 'star4.3').and('have.class', 'text-rating-average')
-      cy.get('[cy-id="averageBubble"]').should('have.text', 'star').and('have.attr', 'aria-hidden', 'true')
+      cy.get('[role="img"]').should('have.text', 'chat_bubble4.3star').and('have.class', 'text-rating-average')
+      cy.get('[cy-id="averageBubble"]').should('not.exist')
     })
 
     it('shows nothing when not rated', () => {

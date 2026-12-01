@@ -161,7 +161,7 @@ export default function CollapsedSeriesCard(props: CollapsedSeriesCardProps) {
             displayLineTwo=""
             isExplicit={false}
             showSubtitles={showSubtitles}
-            seriesRatingId={collapsedSeries?.id}
+            ratedSeries={collapsedSeries ? { id: collapsedSeries.id, name: collapsedSeries.name ?? displayTitle } : undefined}
             orderBy={orderBy}
             libraryItem={libraryItem}
             media={media}

@@ -1,4 +1,4 @@
-import type { EntityRatings } from '@/types/reviews'
+import type { EntityRatings, ReviewEntityType } from '@/types/reviews'
 
 export type RatingMarkKind = 'private' | 'public' | 'average'
 
@@ -22,6 +22,14 @@ export const RATING_LABEL_KEYS = {
   public: 'LabelReviewPublicRating',
   average: 'LabelReviewAverageRating'
 } as const satisfies Record<RatingMarkKind, string>
+
+/** The word for each type of thing that can be rated, as the heading of its rating pop-up shows it */
+export const ENTITY_TYPE_LABEL_KEYS = {
+  book: 'LabelBook',
+  podcast: 'LabelPodcast',
+  author: 'LabelAuthor',
+  series: 'LabelSeries'
+} as const satisfies Record<ReviewEntityType, string>
 
 /** The kind of rating a sort key or filter group stands for, or null when it is not a rating */
 export function getRatingKindOfKey(key: string | undefined): RatingMarkKind | null {

@@ -6,22 +6,30 @@ import { useLibraryRatings, useListRatingKinds } from '@/contexts/LibraryRatings
 import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
-import { findRatedAuthors, getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS } from '@/lib/reviewRatings'
+import { ENTITY_TYPE_LABEL_KEYS, findRatedAuthors, getRatingMark, getRatingValues, RATING_KINDS, RATING_LABEL_KEYS } from '@/lib/reviewRatings'
 import type { LibraryItem } from '@/types/api'
-import type { EntityRatings, RelatedReviewSummary } from '@/types/reviews'
+import type { EntityRatings, RelatedReviewSummary, ReviewEntityType } from '@/types/reviews'
 import { Fragment } from 'react'
-import StarRating from './StarRating'
+import StarRating, { getRatingDescription } from './StarRating'
 
-interface RatingTooltipProps {
+/** What a rating mark is the rating of, named at the top of its pop-up */
+interface RatedEntity {
+  entityType: ReviewEntityType
+  /** Book or podcast title, author name or series name */
+  name: string
+}
+
+interface RatingTooltipProps extends RatedEntity {
   rating: EntityRatings
-  /** Heads the pop-up, to say whose rating this is where a line names several authors or a name is cut short */
-  heading?: string
   className?: string
   children: React.ReactNode
 }
 
-/** The pop-up with every rating of a book, podcast, author or series, always in the order private, public, average */
-function RatingTooltip({ rating, heading, className, children }: RatingTooltipProps) {
+/**
+ * The pop-up with every rating of a book, podcast, author or series: what it is and its name, then each rating with
+ * whose it is in words, always in the order private, public, average
+ */
+function RatingTooltip({ rating, entityType, name, className, children }: RatingTooltipProps) {
   const t = useTypeSafeTranslations()
   const primaryInputCanHover = usePrimaryInputCanHover()
   const values = getRatingValues(rating)
@@ -36,22 +44,27 @@ function RatingTooltip({ rating, heading, className, children }: RatingTooltipPr
       className={mergeClasses('inline', className)}
       text={
         <>
-          {heading && <span className="block font-semibold">{heading}</span>}
-          {RATING_KINDS.map((kind) => {
-            const value = values[kind]
-            if (!value) return null
-            return (
-              <StarRating
-                inPopup
-                key={kind}
-                kind={kind}
-                value={value}
-                count={kind === 'average' ? rating.ratingCount : undefined}
-                label={t(RATING_LABEL_KEYS[kind])}
-                className="flex"
-              />
-            )
-          })}
+          <span cy-id="ratingPopupType" className="text-foreground-muted block text-[0.75em] tracking-wider uppercase">
+            {t(ENTITY_TYPE_LABEL_KEYS[entityType])}
+          </span>
+          <span cy-id="ratingPopupName" className="border-foreground/20 mb-1 block border-b pb-1 font-semibold">
+            {name}
+          </span>
+          <span className="grid grid-cols-[auto_auto] items-center gap-x-[0.75em]">
+            {RATING_KINDS.map((kind) => {
+              const value = values[kind]
+              if (!value) return null
+              const count = kind === 'average' ? rating.ratingCount : undefined
+              return (
+                <Fragment key={kind}>
+                  <StarRating inPopup kind={kind} value={value} count={count} label={t(RATING_LABEL_KEYS[kind])} className="flex" />
+                  <span cy-id="ratingPopupDescription" className="text-foreground-muted whitespace-nowrap">
+                    {getRatingDescription(t, kind, count)}
+                  </span>
+                </Fragment>
+              )
+            })}
+          </span>
         </>
       }
     >
@@ -60,9 +73,8 @@ function RatingTooltip({ rating, heading, className, children }: RatingTooltipPr
   )
 }
 
-interface RatingMarkProps {
+interface RatingMarkProps extends RatedEntity {
   rating: EntityRatings | undefined
-  heading?: string
   className?: string
 }
 
@@ -71,13 +83,13 @@ interface RatingMarkProps {
  * public rating, else the average of the other users. All of its ratings are in a pop-up. It shows the same rating
  * and the same pop-up wherever it is used. Renders nothing when there is no rating.
  */
-export default function RatingMark({ rating, heading, className }: RatingMarkProps) {
+export default function RatingMark({ rating, entityType, name, className }: RatingMarkProps) {
   const t = useTypeSafeTranslations()
   const mark = getRatingMark(rating)
   if (!rating || !mark) return null
 
   return (
-    <RatingTooltip rating={rating} heading={heading} className={className}>
+    <RatingTooltip rating={rating} entityType={entityType} name={name} className={className}>
       <StarRating short kind={mark.kind} value={mark.value} label={t(RATING_LABEL_KEYS[mark.kind])} />
     </RatingTooltip>
   )
@@ -93,20 +105,21 @@ interface RelatedRatingMarkProps {
 
 /** The rating mark of an author or series, shown at the end of its name on the page of one of its books */
 export function RelatedRatingMark({ related, id, className }: RelatedRatingMarkProps) {
-  return <RatingMark rating={related?.find((entry) => entry.entityId === id)} className={className} />
+  const entry = related?.find((candidate) => candidate.entityId === id)
+  if (!entry) return null
+  return <RatingMark rating={entry} entityType={entry.entityType} name={entry.name} className={className} />
 }
 
-interface EntityRatingMarkProps {
+interface EntityRatingMarkProps extends RatedEntity {
   id: string | undefined
-  heading?: string
   className?: string
 }
 
 /** The rating mark of a book, podcast, author or series, shown at the end of its name on a card */
-export function EntityRatingMark({ id, heading, className }: EntityRatingMarkProps) {
+export function EntityRatingMark({ id, entityType, name, className }: EntityRatingMarkProps) {
   const { ratingsById } = useLibraryRatings()
 
-  return <RatingMark rating={id ? ratingsById.get(id) : undefined} heading={heading} className={className} />
+  return <RatingMark rating={id ? ratingsById.get(id) : undefined} entityType={entityType} name={name} className={className} />
 }
 
 interface EntityRatingLinesProps {
@@ -168,7 +181,7 @@ export function RatedAuthorLine({ text, media }: { text: string; media: LibraryI
     <Fragment key={index}>
       {index > 0 && ', '}
       {piece.text}
-      <RatingMark rating={piece.author} heading={piece.author?.name} className="ms-[0.25em]" />
+      {piece.author && <RatingMark rating={piece.author} entityType="author" name={piece.author.name} className="ms-[0.25em]" />}
     </Fragment>
   ))
 }

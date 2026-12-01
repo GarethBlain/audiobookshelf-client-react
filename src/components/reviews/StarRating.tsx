@@ -69,6 +69,15 @@ export function RatingKindIcon({ kind, className }: { kind: RatingMarkKind; clas
   )
 }
 
+type Translate = ReturnType<typeof useTypeSafeTranslations>
+
+/** Whose rating this is, in words, as pop-ups say it. An average needs to know how many ratings it is made of. */
+export function getRatingDescription(t: Translate, kind: RatingMarkKind, count?: number): string | null {
+  if (kind === 'private') return t('LabelReviewYourPrivateRating')
+  if (kind === 'public') return t('LabelReviewYourPublicRating')
+  return count === undefined ? null : t('LabelReviewAverageOfRatings', { count })
+}
+
 /** One star, filled from the start by `fill` (0 to 1). The empty part takes the page colour, edged in the star's colour. */
 function Star({ fill, colorClass }: { fill: number; colorClass: string }) {
   const filledWidth = fill < 1 ? STAR_INSET_PERCENT + fill * (100 - 2 * STAR_INSET_PERCENT) : 100
@@ -154,14 +163,7 @@ export default function StarRating({ value, kind, label, onChange, short, hideIc
       </span>
     )
 
-    const description =
-      kind === 'private'
-        ? t('LabelReviewYourPrivateRating')
-        : kind === 'public'
-          ? t('LabelReviewYourPublicRating')
-          : count !== undefined
-            ? t('LabelReviewAverageOfRatings', { count })
-            : null
+    const description = getRatingDescription(t, kind, count)
     if (inPopup || !value || !description) return rating
     return (
       <TooltipCore lazy inline position="bottom" openOnClick={!primaryInputCanHover} text={description}>

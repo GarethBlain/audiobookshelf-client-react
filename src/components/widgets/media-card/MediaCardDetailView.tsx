@@ -18,7 +18,7 @@ interface MediaCardDetailViewProps {
   /** Show the rating of the book or podcast and of its authors */
   showRatings?: boolean
   /** Show the rating of this series after the title, on a card that stands for a series */
-  seriesRatingId?: string
+  ratedSeries?: { id: string; name: string }
   orderBy?: string
   libraryItem: LibraryItem
   media: LibraryItem['media']
@@ -37,7 +37,7 @@ export default function MediaCardDetailView({
   isExplicit,
   showSubtitles,
   showRatings = false,
-  seriesRatingId,
+  ratedSeries,
   orderBy,
   libraryItem,
   media,
@@ -64,8 +64,10 @@ export default function MediaCardDetailView({
             <div className="min-w-0 flex-1">
               <TruncatingTooltipText lazy text={displayTitle} position="bottom" />
             </div>
-            {showRatings && <EntityRatingMark id={media.id} className="ms-1 shrink-0" />}
-            {seriesRatingId && <EntityRatingMark id={seriesRatingId} className="ms-1 shrink-0" />}
+            {showRatings && (
+              <EntityRatingMark id={media.id} entityType={libraryItem.mediaType} name={media.metadata.title ?? displayTitle} className="ms-1 shrink-0" />
+            )}
+            {ratedSeries && <EntityRatingMark id={ratedSeries.id} entityType="series" name={ratedSeries.name} className="ms-1 shrink-0" />}
             {isExplicit && <ExplicitIndicator className="ms-1 shrink-0" />}
           </div>
         )}

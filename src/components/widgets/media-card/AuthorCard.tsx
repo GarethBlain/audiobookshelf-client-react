@@ -123,7 +123,7 @@ function AuthorCard(props: AuthorCardProps) {
                 <p className="flex items-center justify-center text-[0.75em] font-semibold text-white">
                   <span className="truncate">{displayName}</span>
                   {/* This band is black on every theme, so the mark keeps the dark theme's colours */}
-                  <EntityRatingMark id={author.id} heading={author.name} className="theme-dark ms-1 shrink-0" />
+                  <EntityRatingMark id={author.id} entityType="author" name={author.name} className="theme-dark ms-1 shrink-0" />
                 </p>
                 <p className="text-center text-[0.65em] text-gray-200">
                   {numBooks} {t('LabelBooks')}

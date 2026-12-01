@@ -100,7 +100,7 @@ function RelatedRating({ related, libraryId }: { related: RelatedReviewSummary; 
       <span className="text-foreground-muted">{related.entityType === 'author' ? t('LabelAuthor') : t('LabelSeries')}:</span>
       <Link href={href} className="link-underline">
         {related.name}
-        <RatingMark rating={related} className="ms-[0.35em]" />
+        <RatingMark rating={related} entityType={related.entityType} name={related.name} className="ms-[0.35em]" />
       </Link>
     </li>
   )

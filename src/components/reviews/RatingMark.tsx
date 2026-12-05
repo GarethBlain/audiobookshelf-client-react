@@ -2,8 +2,9 @@
 
 import SkeletonBar from '@/components/ui/SkeletonBar'
 import { TooltipCore } from '@/components/ui/Tooltip'
+import { useBookshelfSelectionOptional } from '@/contexts/BookshelfSelectionContext'
+import { useLibrary } from '@/contexts/LibraryContext'
 import { useLibraryRatings, useListRatingKinds } from '@/contexts/LibraryRatingsContext'
-import { usePrimaryInputCanHover } from '@/hooks/useMediaQuery'
 import { useTypeSafeTranslations } from '@/hooks/useTypeSafeTranslations'
 import { mergeClasses } from '@/lib/merge-classes'
 import {
@@ -18,16 +19,19 @@ import {
 import type { LibraryItem } from '@/types/api'
 import type { EntityRatings, RelatedReviewSummary, ReviewEntityType } from '@/types/reviews'
 import { Fragment } from 'react'
+import { EntityReviewsModal } from './ReviewsModal'
 import StarRating, { getRatingDescription } from './StarRating'
 
 /** What a rating mark is the rating of, named at the top of its pop-up */
 interface RatedEntity {
+  /** Id of the book, podcast, author or series */
+  id: string
   entityType: ReviewEntityType
   /** Book or podcast title, author name or series name */
   name: string
 }
 
-interface RatingTooltipProps extends RatedEntity {
+interface RatingTooltipProps extends Omit<RatedEntity, 'id'> {
   rating: EntityRatings
   className?: string
   children: React.ReactNode
@@ -39,7 +43,6 @@ interface RatingTooltipProps extends RatedEntity {
  */
 function RatingTooltip({ rating, entityType, name, className, children }: RatingTooltipProps) {
   const t = useTypeSafeTranslations()
-  const primaryInputCanHover = usePrimaryInputCanHover()
   const values = getRatingValues(rating)
 
   return (
@@ -47,7 +50,6 @@ function RatingTooltip({ rating, entityType, name, className, children }: Rating
       lazy
       inline
       position="bottom"
-      openOnClick={!primaryInputCanHover}
       tooltipClassName="text-start"
       className={mergeClasses('inline', className)}
       text={
@@ -92,17 +94,34 @@ interface RatingMarkProps extends RatedEntity {
 
 /**
  * The one rating shown after the name of a book, podcast, author or series: the user's private rating, else their
- * public rating, else the average of the other users. All of its ratings are in a pop-up. It shows the same rating
- * and the same pop-up wherever it is used. Renders nothing when there is no rating.
+ * public rating, else the average of the other users. All of its ratings are in a pop-up on hover, and clicking it
+ * opens all of its reviews without leaving the page. It shows the same rating and does the same wherever it is used.
+ * Renders nothing when there is no rating.
  */
-export default function RatingMark({ rating, entityType, name, className }: RatingMarkProps) {
+export default function RatingMark({ rating, id, entityType, name, className }: RatingMarkProps) {
   const t = useTypeSafeTranslations()
+  const { setBoundModal } = useLibrary()
+  const isSelectionMode = useBookshelfSelectionOptional()?.isSelectionMode ?? false
   const mark = getRatingMark(rating)
   if (!rating || !mark) return null
 
+  // The mark is on cards that open on click, so it keeps the click to itself, as the buttons on a card do.
+  // While cards are being selected, a click selects the card as it does anywhere else on it.
+  const openReviews = (event: React.MouseEvent) => {
+    if (isSelectionMode) return
+    event.preventDefault()
+    event.stopPropagation()
+    setBoundModal(<EntityReviewsModal key={`${entityType}-${id}`} entityType={entityType} entityId={id} onClose={() => setBoundModal(null)} />)
+  }
+  const keepKeysFromCard = (event: React.KeyboardEvent) => {
+    if (!isSelectionMode && (event.key === 'Enter' || event.key === ' ')) event.stopPropagation()
+  }
+
   return (
     <RatingTooltip rating={rating} entityType={entityType} name={name} className={className}>
-      <StarRating short kind={mark.kind} value={mark.value} note={mark.note} label={t(RATING_LABEL_KEYS[mark.kind])} />
+      <button type="button" cy-id="ratingMark" aria-haspopup="dialog" className="cursor-pointer" onClick={openReviews} onKeyDown={keepKeysFromCard}>
+        <StarRating short kind={mark.kind} value={mark.value} note={mark.note} label={t(RATING_LABEL_KEYS[mark.kind])} />
+      </button>
     </RatingTooltip>
   )
 }
@@ -119,10 +138,10 @@ interface RelatedRatingMarkProps {
 export function RelatedRatingMark({ related, id, className }: RelatedRatingMarkProps) {
   const entry = related?.find((candidate) => candidate.entityId === id)
   if (!entry) return null
-  return <RatingMark rating={entry} entityType={entry.entityType} name={entry.name} className={className} />
+  return <RatingMark rating={entry} id={id} entityType={entry.entityType} name={entry.name} className={className} />
 }
 
-interface EntityRatingMarkProps extends RatedEntity {
+interface EntityRatingMarkProps extends Omit<RatedEntity, 'id'> {
   id: string | undefined
   className?: string
 }
@@ -131,7 +150,8 @@ interface EntityRatingMarkProps extends RatedEntity {
 export function EntityRatingMark({ id, entityType, name, className }: EntityRatingMarkProps) {
   const { ratingsById } = useLibraryRatings()
 
-  return <RatingMark rating={id ? ratingsById.get(id) : undefined} entityType={entityType} name={name} className={className} />
+  if (!id) return null
+  return <RatingMark rating={ratingsById.get(id)} id={id} entityType={entityType} name={name} className={className} />
 }
 
 interface EntityRatingLinesProps {
@@ -199,7 +219,7 @@ export function RatedAuthorLine({ text, media }: { text: string; media: LibraryI
     <Fragment key={index}>
       {index > 0 && ', '}
       {piece.text}
-      {piece.author && <RatingMark rating={piece.author} entityType="author" name={piece.author.name} className="ms-[0.25em]" />}
+      {piece.author && <RatingMark rating={piece.author} id={piece.author.id} entityType="author" name={piece.author.name} className="ms-[0.25em]" />}
     </Fragment>
   ))
 }

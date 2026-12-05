@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useLocale } from 'next-intl'
-import { useMemo } from 'react'
+import { Fragment, useMemo } from 'react'
 
 interface AuthorLinksProps {
   libraryId: string
@@ -47,17 +47,18 @@ export default function AuthorLinks({ libraryId, authors, onNavigate, tabIndex, 
     }
 
     return (
-      <Link
-        key={segment.author.id}
-        href={`/library/${libraryId}/authors/${segment.author.id}`}
-        className={renderAfterName ? 'link-underline-whole' : 'link-underline'}
-        onClick={onNavigate}
-        tabIndex={tabIndex}
-        prefetch={prefetch}
-      >
-        {segment.author.name}
+      <Fragment key={segment.author.id}>
+        <Link
+          href={`/library/${libraryId}/authors/${segment.author.id}`}
+          className="link-underline"
+          onClick={onNavigate}
+          tabIndex={tabIndex}
+          prefetch={prefetch}
+        >
+          {segment.author.name}
+        </Link>
         {renderAfterName?.(segment.author)}
-      </Link>
+      </Fragment>
     )
   })
 }

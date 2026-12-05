@@ -46,7 +46,7 @@ export default function ReviewPanel({ entityType, entityId, entityName, libraryI
         review={reviews.mine}
         onSaved={reload}
       />
-      <ReviewsModal isOpen={isReviewsModalOpen} onClose={() => setIsReviewsModalOpen(false)} entityName={entityName} data={reviews} onChanged={reload} />
+      <ReviewsModal isOpen={isReviewsModalOpen} onClose={() => setIsReviewsModalOpen(false)} data={reviews} onChanged={reload} />
     </>
   )
 }

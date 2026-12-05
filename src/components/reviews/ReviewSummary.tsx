@@ -111,7 +111,7 @@ export default function ReviewSummary({ data, libraryId, onEditReview, onShowRev
   )
 }
 
-/** A related author or series by name, with its rating mark after the name. Both lead to its page. */
+/** A related author or series by name, leading to its page, with its rating mark after the name */
 function RelatedRating({ related, libraryId }: { related: RelatedReviewSummary; libraryId: string }) {
   const t = useTypeSafeTranslations()
   const href = related.entityType === 'author' ? `/library/${libraryId}/authors/${related.entityId}` : `/library/${libraryId}/series/${related.entityId}`
@@ -119,10 +119,12 @@ function RelatedRating({ related, libraryId }: { related: RelatedReviewSummary; 
   return (
     <li className="flex flex-wrap items-center gap-x-2">
       <span className="text-foreground-muted">{related.entityType === 'author' ? t('LabelAuthor') : t('LabelSeries')}:</span>
-      <Link href={href} className="link-underline-whole">
-        {related.name}
-        <RatingMark rating={related} entityType={related.entityType} name={related.name} className="ms-[0.35em]" />
-      </Link>
+      <span>
+        <Link href={href} className="link-underline">
+          {related.name}
+        </Link>
+        <RatingMark rating={related} id={related.entityId} entityType={related.entityType} name={related.name} className="ms-[0.35em]" />
+      </span>
     </li>
   )
 }
